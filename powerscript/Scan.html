@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan — PowerScript API</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">PowerScript API</span><a href="index.html">All classes</a><a href="../index.html">SDK documentation</a><span class="spacer"></span><span style="font-size:14px;color:var(--muted)">Scan</span></nav>
+<main>
+<h1 id="scan">Scan</h1>
+<p>Access: <code>spm.scan</code></p>
+<p><strong>Scan</strong> class is used for the access to the scan part and imaging process.<br>The adaptive scanning and scan parameters are accessible through this class.</p><p>The expression of the instance: <code>spm.scan</code></p><p>e.g. <br> <code>spm.scan.startImageScan();</code></p>
+<h2 id="properties">Properties</h2>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>channels</code></td><td><a href="ScanChannels.html">ScanChannels</a></td><td></td><td><p>represents the scan channels</p></td></tr><tr><td><code>type</code></td><td><code>String</code></td><td></td><td><p>represents adaptive scan type</p></td></tr><tr><td><code>slowScan</code></td><td><code>String</code></td><td></td><td><p>represents type of slow scan,</p><p>total 6 values are available<br>- &#x27;off&#x27;<br>- &#x27;end&#x27;<br>- &#x27;overscan&#x27; or &#x27;ov&#x27;<br>- &#x27;forward&#x27; or &#x27;f&#x27;<br>- &#x27;backward&#x27; or &#x27;b&#x27;<br>- &#x27;both&#x27; or &#x27;f+b&#x27;</p><p>(note, restart scan after changing this property)</p></td></tr><tr><td><code>options</code></td><td><code>Object</code></td><td></td><td><p>represents type of scan options<br>(note, restart scan after changing this property)</p><p>var o = spm.scan.options;<br>	o.sineScan = false;<br>	o.slowScan = &quot;end&quot;;<br>	o.overScan.enable = true;<br>	o.overScan.percent = 10.0;<br>	o.skipScan.skipped = &quot;backward&quot;;<br>	o.skipScan.rate = 1.5;</p><p>spm.scan.options = o;</p></td></tr><tr><td><code>adaptiveLinewise</code></td><td><code>Object</code></td><td></td><td><p>represents linewise adaptive scan parameters</p><p>spm.scan.adaptiveLinewise = params;</p></td></tr><tr><td><code>quickStep</code></td><td><code>Object</code></td><td></td><td><p>represents QuickStep scan parameters</p><p>spm.scan.quickStep = params;</p></td></tr><tr><td><code>rate</code></td><td><code>Double</code></td><td></td><td><p>represents scan line rate in unit of hz</p></td></tr><tr><td><code>isScanning</code></td><td><code>Boolean</code></td><td>read-only</td><td><span style="color:var(--muted)">—</span></td></tr><tr><td><code>isLineScanning</code></td><td><code>Boolean</code></td><td>read-only</td><td><span style="color:var(--muted)">—</span></td></tr><tr><td><code>isImageScanning</code></td><td><code>Boolean</code></td><td>read-only</td><td><span style="color:var(--muted)">—</span></td></tr><tr><td><code>zstageLiftMode</code></td><td></td><td></td><td><p>represents z-stage lift mode</p></td></tr><tr><td><code>context</code></td><td><code>Object</code></td><td></td><td><p>represents the context carried with the current scan: a <code>reason</code> and a<br><code>params</code> map, so a reader can tell why the scan was started.</p></td></tr><tr><td><code>liftMode</code></td><td><code>Object</code></td><td></td><td><p>represents lift mode parameter</p><p>var params = spm.scan.liftMode;<br>	params.use = false;<br>	params.liftHeight = 50.0;<br>	params.topographyId = 84;<br>	params.errorId = 94;<br>	params.darkLiftType = 0;<br>	params.useSemiLift = false;<br> params.useLineSync = false;<br> params.useNcmDrive2nd = false;<br> params.useTipBias2nd = false;<br> params.ncmDrive2nd = 10.0;<br> params.tipBias2nd = 0.0;<br> params.toggleTipBiasServo = false;<br> params.useFmLift = false;</p><p>spm.scan.liftMode = o;</p></td></tr><tr><td><code>pinPoint</code></td><td><code>Object</code></td><td></td><td><p>represents PinPoint scan parameters</p><p>spm.scan.pinPoint = params;</p></td></tr><tr><td><code>traceQuality</code></td><td><code>Double</code></td><td>read-only</td><td><p>represents trace quality</p></td></tr><tr><td><code>scanGeometry</code></td><td><code>Object</code></td><td></td><td><p>Retrieves scan geometry parameters, including scan size, scan offset, rotation, and pixel size.</p><p>app.dump(g);</p></td></tr><tr><td><code>currentLine</code></td><td><code>Integer</code></td><td>read-only</td><td><p>represents current scan line index (0-based)<br>Returns -1 when not scanning an image.</p></td></tr><tr><td><code>timeElapsed</code></td><td><code>Double</code></td><td>read-only</td><td><p>represents elapsed scan time in seconds</p></td></tr><tr><td><code>timeRemaining</code></td><td><code>Double</code></td><td>read-only</td><td><p>represents estimated remaining scan time in seconds</p></td></tr></tbody></table></div>
+<h4>channels — example</h4><pre><code>spm.scan.channels.add(&quot;zscan&quot;);
+	spm.scan.channels.add(&quot;tipbias&quot;);
+	spm.scan.channels.add({ &quot;name&quot; : &quot;ncmphase&quot;,  &quot;planeFit&quot; : true, &quot;lineFit&quot; : 1, &quot;dspFilter&quot; : 0.2 });
+	spm.scan.channels.remove(&#x27;tipbias&#x27;);
+	spm.scan.channels.names(); // returns array of scan channels</code></pre>
+<h4>slowScan — example</h4><pre><code>spm.scan.slowScan = &#x27;end&#x27;;
+	var v = spm.scan.slowScan;</code></pre>
+<h4>options — example</h4><pre><code>var params = {
+		&quot;sineScan&quot;: true,
+		&quot;slowScan&quot;: &quot;off&quot;,
+		&quot;overScan&quot;: {
+		     &quot;enable&quot; : true,
+		     &quot;percent&quot; : 5
+		},
+		&quot;skipScan&quot;: {
+		     &quot;skipped&quot; : &quot;forward&quot;,
+		     &quot;height&quot; : true,
+		     &quot;rate&quot; : 2.0
+		}
+	};
+	spm.scan.options = params;</code></pre>
+<h4>adaptiveLinewise — example</h4><pre><code>var params = {
+		&quot;maxScanRate&quot;: 1.0,
+		&quot;minScanRate&quot;: 0.2,
+		&quot;errorBound&quot;: 2.0,
+		&quot;filterLength&quot;: 11
+	};</code></pre>
+<h4>quickStep — example</h4><pre><code>var params = {
+		&quot;waitTime&quot;: 10.0,
+	};</code></pre>
+<h4>rate — example</h4><pre><code>spm.scan.rate = 1.2; // change line rate to 1.2 Hz
+	var v = spm.scan.rate; // retrieving current scan rate into variable</code></pre>
+<h4>zstageLiftMode — example</h4><pre><code>// -1: none, 0: always, 1: when finished
+ spm.scan.zstageLiftMode = -1; // none</code></pre>
+<h4>liftMode — example</h4><pre><code>var params = {
+		&quot;use&quot;: false,
+		&quot;liftHeight&quot;: 50.0,
+     &quot;topographyId&quot;: 84,
+		&quot;errorId&quot;: 94
+		&quot;darkLiftType&quot;: 0,
+		&quot;useSemiLift&quot;: false,
+		&quot;useLineSync&quot;: false,
+		&quot;useNcmDrive2nd&quot;: false,
+		&quot;useTipBias2nd&quot;: false,
+		&quot;ncmDrive2nd&quot;: 10.0,
+     &quot;tipBias2nd&quot;: 0.0,
+     &quot;toggleTipBiasServo&quot;: false,
+     &quot;useFmLift&quot;: false
+		};
+	spm.scan.liftMode = params;</code></pre>
+<h4>pinPoint — example</h4><pre><code>var params = {
+       &quot;basic&quot;: { &quot;approachSpeed&quot;: 10.0, &quot;retractSpeed&quot;: 10.0 },
+       &quot;details&quot;: {
+           &quot;baseline&quot;: { &quot;minLength&quot;: 0.0, &quot;maxForceDiff&quot;: 0.0 },
+           &quot;thresholds&quot;: { &quot;engage&quot;: 50.0, &quot;lateral&quot;: { &quot;use&quot;: false, &quot;max&quot;: 0.0 } },
+           &quot;zcontrol&quot;: { &quot;margin&quot;: 10.0, &quot;type&quot;: 0, &quot;servoDuration&quot;: 10.0, &quot;linearSpeedReduction&quot;: 50.0, &quot;average&quot;: 5.0 },
+           &quot;others&quot;: { &quot;liftHeight&quot;: 0.1, &quot;xyMoveTime&quot;: 10.0, &quot;preApproachDelay&quot;: 0.0, &quot;signalDelay&quot;: 0.0 }
+       },
+       &quot;rtfd&quot;: { &quot;use&quot;: false, &quot;save&quot;: false, &quot;channel0&quot;: &quot;zheight&quot;, &quot;channel1&quot;: &quot;force&quot; }
+   };</code></pre>
+<h4>traceQuality — example</h4><pre><code>var v = spm.scan.traceQuality; // read current line trace quality</code></pre>
+<h4>scanGeometry — example</h4><pre><code>var g = spm.scan.scanGeometry;
+print(g.direction);
+print(g.height); // in mircometer unit
+print(g.width); // in mircometer unit
+print(g.offsetX); // in mircometer unit
+print(g.offsetY); // in mircometer unit
+print(g.pixelHeight);
+print(g.pixelWidth);
+print(g.rotation); // in degree unit</code></pre>
+<h2 id="methods">Methods</h2>
+<h3 id="triggerimagescan"><code>spm.scan.triggerImageScan()</code></h3>
+<p>Triggers image scanning and return without waiting for done</p>
+<h3 id="triggerlinescan"><code>spm.scan.triggerLineScan()</code></h3>
+<p>Triggers line scanning and return asap</p>
+<h3 id="startimagescan"><code>spm.scan.startImageScan()</code></h3>
+<p>Starts image scanning and wait for done</p>
+<h3 id="stop"><code>spm.scan.stop()</code></h3>
+<p>stops imaging and line scan</p>
+<h3 id="setscangeometry"><code>spm.scan.setScanGeometry(geometry)</code></h3>
+<p>Sets a scan geometry parameter: scan size, scan offset, rotation and pixel size.</p><p>spm.scan.setScanGeometry(g);</p>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>geometry</code></td><td><code>ScanGeometry</code></td><td></td><td><p>ScanGeometry is an aggregation of scan size, scan offset, rotation and pixel size.</p></td></tr></tbody></table></div>
+<pre><code>var g = {
+	    &quot;pixelHeight&quot;: 256,
+	    &quot;pixelWidth&quot;: 256,
+	    &quot;width&quot;: 10, // in mircometer unit
+	    &quot;height&quot;: 20, // in micometer unit
+	    &quot;offsetX&quot;: 0, // in micrometer unit
+	    &quot;offsetY&quot;: 2, // in micometer unit
+	    &quot;rotation&quot;: 15 // in degree unit
+	};</code></pre>
+<h3 id="tracedata"><code>spm.scan.traceData(channel, [dir])</code></h3>
+<p>Returns the current trace data array for the given channel and direction.</p>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>channel</code></td><td><code>String</code></td><td></td><td><p>channel name (e.g. &quot;zscan&quot;, &quot;ncmamplitude&quot;)</p></td></tr><tr><td><code>dir</code></td><td><code>String</code></td><td>optional</td><td><p>scan direction: &quot;forward&quot; or &quot;backward&quot; (default: &quot;forward&quot;)</p></td></tr></tbody></table></div>
+<p><strong>Returns</strong> <code>Array</code> <p>trace data array</p></p>
+<pre><code>var fwd = spm.scan.traceData(&quot;zscan&quot;);
+ var bwd = spm.scan.traceData(&quot;zscan&quot;, &quot;backward&quot;);</code></pre>
+</main>
+</body>
+</html>

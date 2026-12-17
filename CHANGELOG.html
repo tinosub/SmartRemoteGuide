@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="server-setup.html">Server Setup</a><a href="api-guide.html">API Guide</a><a href="examples.html">Examples</a><a href="protocol.html">Protocol</a><a href="troubleshooting.html">Troubleshooting</a><a href="compatibility.html">Compatibility</a><a href="CHANGELOG.html" class="here">Changelog</a><a href="powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="ko/CHANGELOG.html">한국어</a></nav>
+<main>
+<h1 id="changelog">Changelog</h1>
+<p>All notable changes to the <code>smartremote</code> Python SDK. Version support and server-generation details are in the <a href="compatibility.html">Compatibility Matrix</a>.</p>
+<p>The format follows <a href="https://keepachangelog.com/">Keep a Changelog</a>; the project follows semantic versioning, with the 0.x caveat that a minor bump may break compatibility until 1.0.</p>
+<hr>
+<h2 id="010-2026-07-24">0.1.0 — 2026-07-24</h2>
+<p>First release of the SDK.</p>
+<h3 id="added">Added</h3>
+<ul><li><code>SmartRemote</code> client covering the three SmartRemote V2 channels — cmd, monitor and bulk.</li><li><code>capabilities</code> handshake with feature negotiation: <code>supports()</code>, <code>supports_source()</code>, and typed <code>Capabilities</code>.</li><li>PowerScript execution: <code>run()</code> with a separate <code>script_timeout</code>, <code>cancel()</code>, <code>is_running()</code>, <code>connected()</code>.</li><li>Queries: <code>position()</code>, <code>geometry()</code>, <code>is_scanning()</code>.</li><li>Scan parameters and control: <code>set_rate()</code>, <code>read_rate()</code>, merge-safe <code>set_geometry()</code>, <code>start_image_scan()</code>, <code>start_line_scan()</code>, <code>cancel_scan()</code>.</li><li><code>trace_stream()</code> — live trace as an iterator of <code>TraceLine</code>, with <code>source=&quot;line&quot; | &quot;image&quot; | &quot;auto&quot;</code>, <code>stop_on_last</code> and <code>idle_timeout</code>.</li><li><code>events()</code> — monitor events (<code>started</code> / <code>progress</code> / <code>finished</code>) as an iterator, with <code>drain()</code> and <code>read()</code>.</li><li>Typed value objects: <code>Capabilities</code>, <code>Position</code>, <code>Geometry</code>, <code>Channel</code>, <code>DirData</code>, <code>TraceLine</code>, <code>Event</code>, each keeping the raw payload.</li><li>Error hierarchy under <code>SmartRemoteError</code>: <code>TransportError</code>, <code>SmartRemoteTimeout</code>, <code>ScriptError</code>, <code>BusyError</code>, <code>UnsupportedFeature</code>.</li><li>Bundled mock server (<code>python -m smartremote.mock</code>, <code>MockServer</code>) with <code>--no-advertise-sources</code> to emulate an older server, so the SDK can be developed and tested without hardware.</li><li>Examples: <code>status.py</code>, <code>run_script.py</code>, <code>acquire_trace.py</code>, <code>image_scan.py</code>, <code>gui.py</code> (Tkinter), <code>gui_qt.py</code> (PySide6).</li></ul>
+<hr>
+<h2 id="server-requirements">Server requirements</h2>
+<p>The SDK requires SmartScan with SmartRemote V2 enabled (see <a href="server-setup.html">Server Setup</a>). An older SmartScan version may not advertise <code>sources</code> and then accepts only the line-scan trace source. See the <a href="compatibility.html">Compatibility Matrix</a>.</p>
+</main>
+</body>
+</html>

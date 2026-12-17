@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol Reference — smartremote/1.1</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="server-setup.html">Server Setup</a><a href="api-guide.html">API Guide</a><a href="examples.html">Examples</a><a href="protocol.html" class="here">Protocol</a><a href="troubleshooting.html">Troubleshooting</a><a href="compatibility.html">Compatibility</a><a href="CHANGELOG.html">Changelog</a><a href="powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="ko/protocol.html">한국어</a></nav>
+<main>
+<h1 id="protocol-reference-smartremote11">Protocol Reference — smartremote/1.1</h1>
+<p>The wire format between a client and the SmartRemote V2 server built into smartscan. Read this if you are writing a client in a language other than Python (C#, LabVIEW, MATLAB, Rust, ...) — the Python SDK is one client of this protocol, not the protocol itself.</p>
+<p>If you are using the Python SDK, <a href="api-guide.html">API Guide</a> is the document you want; everything here is already handled for you.</p>
+<hr>
+<h2 id="1-transport">1. Transport</h2>
+<p>ZeroMQ over TCP, three independent sockets:</p>
+<div class="table-wrap"><table><thead><tr><th>Channel</th><th>Endpoint</th><th>Server socket</th><th>Client socket</th><th>Direction</th></tr></thead><tbody><tr><td>cmd</td><td><code>tcp://127.0.0.1:5581</code></td><td><code>ROUTER</code></td><td><code>REQ</code> or <code>DEALER</code></td><td>request / reply</td></tr><tr><td>monitor</td><td><code>tcp://127.0.0.1:5582</code></td><td><code>PUB</code></td><td><code>SUB</code></td><td>server to client</td></tr><tr><td>bulk</td><td><code>tcp://127.0.0.1:5583</code></td><td><code>PUSH</code></td><td><code>PULL</code></td><td>server to client</td></tr></tbody></table></div>
+<p>The endpoints are fixed and bind <code>127.0.0.1</code> only. Reach them from another machine through a tunnel — see <a href="server-setup.html">Server Setup</a>.</p>
+<p>Clients may use <code>REQ</code> (simple, strict lock-step) or <code>DEALER</code> (lets you keep more than one request in flight). The server is <code>ROUTER</code>, so it preserves the client envelope and can serve other requests while a long <code>js_cmd</code> is still running.</p>
+<h3 id="character-encoding">Character encoding</h3>
+<div class="table-wrap"><table><thead><tr><th>Channel</th><th>Encoding</th></tr></thead><tbody><tr><td>cmd</td><td>UTF-8 in, Latin-1 out</td></tr><tr><td>monitor</td><td>Latin-1</td></tr><tr><td>bulk</td><td>Latin-1</td></tr></tbody></table></div>
+<p>The server encodes replies and published messages as Latin-1. <strong>Decode bulk and monitor frames as Latin-1</strong>, not UTF-8, or unit symbols such as <code>µm</code> and <code>Å</code> arrive mangled.</p>
+<h2 id="2-the-cmd-channel">2. The cmd channel</h2>
+<h3 id="request">Request</h3>
+<p>One JSON object in a single frame:</p>
+<pre><code class="lang-json">{&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;method&quot;: &quot;js_cmd&quot;, &quot;id&quot;: 7, &quot;params&quot;: &quot;String(spm.scan.rate)&quot;}</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td><code>jsonrpc</code></td><td>string</td><td><code>&quot;2.0&quot;</code></td></tr><tr><td><code>method</code></td><td>string</td><td>see the method table; matched case-insensitively</td></tr><tr><td><code>id</code></td><td>int</td><td>echoed in the reply; correlate replies and events with it</td></tr><tr><td><code>params</code></td><td>string</td><td><strong>required even when unused</strong> — send <code>&quot;&quot;</code></td></tr></tbody></table></div>
+<p>A request without <code>params</code> is rejected as invalid and silently dropped. Method names are lowercased before lookup.</p>
+<h3 id="reply">Reply</h3>
+<pre><code class="lang-json">{&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;result&quot;: &quot;cmd_run&quot;, &quot;error&quot;: &quot;none&quot;, &quot;id&quot;: 7, &quot;value&quot;: &quot;1.5&quot;}</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td><code>result</code></td><td>string or object</td><td>the outcome; an object only for <code>capabilities</code></td></tr><tr><td><code>value</code></td><td>string</td><td>payload for <code>js_cmd</code>; empty for most methods</td></tr><tr><td><code>error</code></td><td>string</td><td>always <code>&quot;none&quot;</code> — errors are reported through <code>result</code></td></tr><tr><td><code>id</code></td><td>int</td><td>the request id</td></tr></tbody></table></div>
+<p>There is no JSON-RPC error object. An unknown method replies with <code>result: &quot;unknown&quot;</code> rather than failing, which keeps older clients working.</p>
+<h3 id="methods">Methods</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th><code>params</code></th><th><code>result</code></th><th><code>value</code></th></tr></thead><tbody><tr><td><code>capabilities</code></td><td><code>&quot;&quot;</code></td><td>object, see below</td><td>—</td></tr><tr><td><code>js_cmd</code></td><td>PowerScript source</td><td><code>&quot;cmd_run&quot;</code> or <code>&quot;error&quot;</code></td><td>script result, or <code>&quot;busy&quot;</code> / error text</td></tr><tr><td><code>cancel</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;cancelling&quot;</code>, <code>&quot;not_running&quot;</code> or <code>&quot;error&quot;</code></td><td>—</td></tr><tr><td><code>js_run</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;true&quot;</code> / <code>&quot;false&quot;</code> — a script is running</td><td>—</td></tr><tr><td><code>js_connect</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;connected&quot;</code></td><td>—</td></tr><tr><td><code>pos_query</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;x,y,z&quot;</code></td><td>—</td></tr><tr><td><code>geometry_query</code></td><td><code>&quot;&quot;</code></td><td>7 CSV fields, see below</td><td>—</td></tr><tr><td><code>scan_query</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;true&quot;</code> / <code>&quot;false&quot;</code> — an image scan is running</td><td>—</td></tr><tr><td><code>stream_trace</code></td><td>source token</td><td><code>&quot;streaming&quot;</code> or <code>&quot;stopped&quot;</code></td><td>—</td></tr></tbody></table></div>
+<p><code>geometry_query</code> returns <code>pixelRows,pixelCols,width,height,offsetX,offsetY,rotation</code>.</p>
+<h3 id="capabilities">capabilities</h3>
+<p>The handshake. Do this first and branch on what comes back rather than probing by trial and error.</p>
+<pre><code class="lang-json">{
+  &quot;protocol&quot;: &quot;smartremote/1.1&quot;,
+  &quot;product&quot;: &quot;FX40&quot;,
+  &quot;methods&quot;: [&quot;cancel&quot;, &quot;capabilities&quot;, &quot;geometry_query&quot;, &quot;js_cmd&quot;,
+              &quot;js_connect&quot;, &quot;js_run&quot;, &quot;pos_query&quot;, &quot;scan_query&quot;, &quot;stream_trace&quot;],
+  &quot;monitor&quot;: &quot;tcp://127.0.0.1:5582&quot;,
+  &quot;bulk&quot;: &quot;tcp://127.0.0.1:5583&quot;,
+  &quot;sources&quot;: [&quot;line&quot;, &quot;image&quot;, &quot;auto&quot;],
+  &quot;bulkFormats&quot;: [&quot;json&quot;]
+}</code></pre>
+<p><code>sources</code> and <code>bulkFormats</code> are <strong>additive</strong> fields present only on newer servers. Their absence means the server predates source selection, not that it has no bulk channel.</p>
+<p>If <code>result</code> is not an object, the endpoint is not a V2 server — most often SmartScan is running the legacy v1 endpoint on the same port.</p>
+<h3 id="js_cmd-and-its-delayed-reply">js_cmd and its delayed reply</h3>
+<p><code>js_cmd</code> is the general control path: it runs a PowerScript string in the instrument&#x27;s script engine.</p>
+<ol><li>The client sends <code>js_cmd</code>.</li><li>The server starts the script and <strong>sends nothing yet</strong>.</li><li><code>started</code> is published on monitor.</li><li>Each <code>print</code> from the script is published as <code>progress</code>.</li><li>When the script finishes, the server sends the cmd reply, publishes <code>finished</code>, and pushes a <code>result</code> frame on bulk.</li></ol>
+<p>So the cmd reply arrives when the script genuinely completed — set a client timeout that matches the work, not a fixed short one. Because the server is <code>ROUTER</code>, other requests (<code>cancel</code>, the queries) are still served while the script runs.</p>
+<p>Concurrency: <strong>one script at a time.</strong> A second <code>js_cmd</code> while one is in flight replies <code>result: &quot;error&quot;</code>, <code>value: &quot;busy&quot;</code>. There is no queue and no session concept — any client can cancel any other client&#x27;s script.</p>
+<h3 id="stream_trace-tokens">stream_trace tokens</h3>
+<p><code>params</code> selects the source; matching is case-insensitive.</p>
+<div class="table-wrap"><table><thead><tr><th>Token</th><th>Effect</th></tr></thead><tbody><tr><td><code>on</code>, <code>true</code>, <code>1</code>, <code>line</code>, <code>linescan</code></td><td>enable, read the line-scan store</td></tr><tr><td><code>image</code>, <code>imagescan</code>, <code>scan</code></td><td>enable, read the image-scan store</td></tr><tr><td><code>auto</code></td><td>enable, follow the running scan mode</td></tr><tr><td>anything else, e.g. <code>off</code></td><td>disable</td></tr></tbody></table></div>
+<p>Reply is <code>&quot;streaming&quot;</code> when enabled, <code>&quot;stopped&quot;</code> otherwise. <code>image</code> and <code>auto</code> require a server that advertises <code>sources</code>; an older one treats them as &quot;anything else&quot; and replies <code>&quot;stopped&quot;</code> — that is how a client detects the difference.</p>
+<p>Open the PULL socket <strong>before</strong> sending the enable request. ZeroMQ <code>PUSH</code> discards messages when no peer is connected, so frames produced in that window are lost.</p>
+<h2 id="3-the-monitor-channel">3. The monitor channel</h2>
+<p><code>PUB</code>/<code>SUB</code>, two frames per message: <code>[topic, body]</code>. Subscribe to <code>&quot;&quot;</code> for everything.</p>
+<div class="table-wrap"><table><thead><tr><th>Topic</th><th>Body</th></tr></thead><tbody><tr><td><code>started</code></td><td><code>{&quot;event&quot;: &quot;started&quot;, &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 7}</code></td></tr><tr><td><code>progress</code></td><td><code>{&quot;event&quot;: &quot;progress&quot;, &quot;id&quot;: 7, &quot;lines&quot;: [&quot;...&quot;]}</code></td></tr><tr><td><code>finished</code></td><td>see below</td></tr></tbody></table></div>
+<pre><code class="lang-json">{&quot;event&quot;: &quot;finished&quot;, &quot;id&quot;: 7, &quot;ok&quot;: true, &quot;state&quot;: &quot;done&quot;,
+ &quot;result&quot;: &quot;1.5&quot;, &quot;elapsed_ms&quot;: 412, &quot;error&quot;: null}</code></pre>
+<p><code>state</code> is <code>done</code>, <code>error</code> or <code>aborted</code>. On failure <code>error</code> is <code>{&quot;code&quot;: -1, &quot;message&quot;: &quot;script error&quot;}</code>; on cancel, <code>{&quot;code&quot;: -2, &quot;message&quot;: &quot;aborted&quot;}</code>. Correlate with <code>id</code>, which is the originating <code>js_cmd</code> request id.</p>
+<p><code>PUB</code> drops messages published before a subscriber has joined. Subscribe and allow the subscription to propagate before sending the request you want to observe.</p>
+<h2 id="4-the-bulk-channel">4. The bulk channel</h2>
+<p><code>PUSH</code>/<code>PULL</code>, three frames per message:</p>
+<pre><code>[ stream_id ] [ header ] [ payload ]</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Frame</th><th>Content</th></tr></thead><tbody><tr><td><code>stream_id</code></td><td><code>&quot;trace-&lt;n&gt;&quot;</code> for trace, <code>&quot;result&quot;</code> for a script result</td></tr><tr><td><code>header</code></td><td><code>{&quot;seq&quot;: 0, &quot;last&quot;: false, &quot;fmt&quot;: &quot;json&quot;}</code></td></tr><tr><td><code>payload</code></td><td>JSON, per <code>fmt</code></td></tr></tbody></table></div>
+<p><code>fmt</code> is <code>&quot;json&quot;</code> today; <code>bulkFormats</code> in <code>capabilities</code> lists what the server can produce. <strong>Branch on <code>stream_id</code></strong> — both producers share this channel.</p>
+<h3 id="trace-payload">Trace payload</h3>
+<p>One frame per scan line:</p>
+<pre><code class="lang-json">{
+  &quot;line&quot;: 12,
+  &quot;sweep&quot;: {&quot;min&quot;: 0.0, &quot;max&quot;: 10.0, &quot;unit&quot;: &quot;um&quot;},
+  &quot;channels&quot;: [
+    {&quot;ch&quot;: 0, &quot;unit&quot;: &quot;nm&quot;,
+     &quot;fwd&quot;: {&quot;range&quot;: {&quot;min&quot;: -3.1, &quot;max&quot;: 4.2}, &quot;numbers&quot;: [ ... ]},
+     &quot;bwd&quot;: {&quot;range&quot;: {&quot;min&quot;: -3.0, &quot;max&quot;: 4.1}, &quot;numbers&quot;: [ ... ]}}
+  ]
+}</code></pre>
+<p><code>numbers</code> holds one value per pixel across the line. A direction that was not acquired comes back with an empty <code>numbers</code> array.</p>
+<h3 id="session-and-end-of-stream">Session and end-of-stream</h3>
+<ul><li><code>stream_id</code> is <code>trace-&lt;session&gt;</code>; the counter increments when a new scan session starts. <strong>A changed <code>stream_id</code> means a new scan</strong> — that is the only signal for a pure line scan, which has no completion event.</li><li>The end of an image scan pushes a sentinel: <code>last: true</code> with an otherwise empty payload (no channels). Do not treat it as data.</li></ul>
+<h3 id="script-result-frames">Script result frames</h3>
+<p>Every completed <code>js_cmd</code> also pushes one frame on bulk:</p>
+<pre><code>stream_id &quot;result&quot;, header {&quot;seq&quot;: 0, &quot;last&quot;: true, &quot;fmt&quot;: &quot;json&quot;}
+payload   {&quot;event&quot;: &quot;result&quot;, &quot;id&quot;: 7, &quot;ok&quot;: true, &quot;state&quot;: &quot;done&quot;,
+           &quot;result&quot;: &quot;1.5&quot;, &quot;elapsed_ms&quot;: 412}</code></pre>
+<p>It carries the same value as <code>finished</code> on monitor, so a bulk-only client can read results without subscribing to the event stream. Note the <code>last: true</code>: a client that ends its read loop on <code>last</code> without checking <code>stream_id</code> will stop early when any script completes.</p>
+<h3 id="loss-semantics">Loss semantics</h3>
+<p>Bulk is <strong>lossy by design</strong> so a slow consumer can never stall the instrument:</p>
+<ul><li>when the consumer falls behind, the oldest queued frames are dropped;</li><li>with no consumer connected, frames are dropped immediately.</li></ul>
+<p>Drops are <strong>not announced on the wire</strong>. Detect them client-side from gaps in <code>header.seq</code>, and keep your consumer fast enough (read in a dedicated thread, do the analysis elsewhere).</p>
+<h2 id="5-versioning-and-compatibility">5. Versioning and compatibility</h2>
+<p><code>capabilities.protocol</code> carries the version, <code>smartremote/1.1</code> at the time of writing. The compatibility rules the server follows:</p>
+<ul><li>new fields are added to existing replies rather than replacing old ones (<code>sources</code>, <code>bulkFormats</code> arrived this way);</li><li>unknown methods answer <code>result: &quot;unknown&quot;</code> instead of erroring;</li><li>unknown <code>stream_trace</code> tokens fall through to &quot;disable&quot;.</li></ul>
+<p>So write a client that negotiates on <code>capabilities</code> and tolerates unknown fields, and it will survive server updates. Do not parse <code>protocol</code> for feature detection — check <code>methods</code> and <code>sources</code> instead.</p>
+<h2 id="6-minimal-client-any-language">6. Minimal client, any language</h2>
+<p>The full exchange with nothing but a ZeroMQ binding:</p>
+<pre><code class="lang-python">import json, zmq
+
+ctx = zmq.Context()
+cmd = ctx.socket(zmq.REQ)
+cmd.connect(&quot;tcp://127.0.0.1:5581&quot;)
+
+def call(method, params=&quot;&quot;, req_id=[0]):
+    req_id[0] += 1
+    cmd.send_string(json.dumps({&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;method&quot;: method,
+                                &quot;id&quot;: req_id[0], &quot;params&quot;: params}))
+    return json.loads(cmd.recv().decode(&quot;latin-1&quot;))
+
+caps = call(&quot;capabilities&quot;)[&quot;result&quot;]
+print(caps[&quot;product&quot;], caps[&quot;protocol&quot;])
+
+print(call(&quot;pos_query&quot;)[&quot;result&quot;])                    # &#x27;x,y,z&#x27;
+print(call(&quot;js_cmd&quot;, &quot;String(spm.scan.rate)&quot;)[&quot;value&quot;])</code></pre>
+<p>Streaming trace, in outline:</p>
+<ol><li>connect a <code>PULL</code> socket to the advertised <code>bulk</code> endpoint;</li><li>send <code>stream_trace</code> with your source token; require <code>result == &quot;streaming&quot;</code>;</li><li>read 3-frame messages, decode as Latin-1, ignore <code>stream_id == &quot;result&quot;</code>;</li><li>stop on the <code>last: true</code> trace sentinel or a changed <code>stream_id</code>;</li><li>send <code>stream_trace</code> with <code>off</code> when finished.</li></ol>
+<h2 id="7-security">7. Security</h2>
+<p>The protocol has <strong>no authentication, authorisation or encryption</strong>. <code>js_cmd</code> executes arbitrary PowerScript, which can move the stage and drive the scanner. Anything that can open the cmd socket has full control of the instrument. Keep the ports on <code>localhost</code> and tunnel over SSH for remote access; see <a href="server-setup.html">Server Setup</a>.</p>
+</main>
+</body>
+</html>

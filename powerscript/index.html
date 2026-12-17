@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerScript API Reference</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">PowerScript API</span><a href="index.html">All classes</a><a href="../index.html">SDK documentation</a><span class="spacer"></span><span style="font-size:14px;color:var(--muted)">Reference</span></nav>
+<main>
+<h1>PowerScript API Reference</h1>
+<p>The scripting API of smartscan. This is the surface reachable through the SDK's <a href="../api-guide.html#2-run-powerscript"><code>run()</code></a>: whatever a script can do locally, a remote client can do through a PowerScript string.</p>
+<blockquote><p><strong>A remote script has full instrument authority.</strong> Stage motion, approach, laser and head operations are all reachable from here, and the SmartRemote channels carry no authentication and no interlock. Read <a href="../api-guide.html#9-safety">Safety</a> before driving any of this from an unattended script.</p></blockquote>
+<h2>Roots</h2>
+<p>A script starts from one of three objects:</p>
+<div class="table-wrap"><table><thead><tr><th>Object</th><th>Class</th><th>Covers</th></tr></thead><tbody><tr><td><code>spm</code></td><td><a href="Spm.html">Spm</a></td><td>the microscope: scan, stages, servo, head, spectroscopy</td></tr><tr><td><code>facility</code></td><td><a href="Facility.html">Facility</a></td><td>facility-level equipment</td></tr><tr><td><code>app</code></td><td><a href="App.html">App</a></td><td>the application: files, UI, timers, logging</td></tr></tbody></table></div>
+<h2 id="module-spm">Spm</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="Approach.html">Approach</a></td><td><code>spm.approach</code></td><td>4</td><td>6</td><td>Approach class is used for the access to approach functions.</td></tr><tr><td><a href="AuxIO.html">AuxIO</a></td><td><code>spm.auxio</code></td><td>1</td><td>0</td><td>AuxIO class is used for the controlling aux input, output &lt;br&gt;</td></tr><tr><td><a href="Bias.html">Bias</a></td><td><code>spm.bias</code></td><td>2</td><td>2</td><td>Bias class is used for the access to the Bias part.</td></tr><tr><td><a href="Cantilever.html">Cantilever</a></td><td><code>spm.cantilever</code></td><td>21</td><td>2</td><td>Cantilever class is used for the access tocantilever part.</td></tr><tr><td><a href="CantileverTune.html">CantileverTune</a></td><td><code>spm.cantilever.tune</code></td><td>2</td><td>2</td><td>CantileverTune class is used for the access to thermal tune.</td></tr><tr><td><a href="CurrentAmp.html">CurrentAmp</a></td><td><code>spm.currentamp</code></td><td>1</td><td>0</td><td>CurrentAmp class is used for the access to the Current Amp. part.</td></tr><tr><td><a href="FX.html">FX</a></td><td><code>spm.fx</code></td><td>10</td><td>0</td><td>FX class is used for the controlling fx specific features. &lt;br&gt;</td></tr><tr><td><a href="FocusStage.html">FocusStage</a></td><td><code>spm.focusstage</code></td><td>6</td><td>5</td><td>FocusStage class is used for the controlling focus stage. &lt;br&gt;</td></tr><tr><td><a href="FxAnalyzer.html">FxAnalyzer</a></td><td><code>spm.fx.analyzer</code></td><td>0</td><td>6</td><td>FxAnalyzer class is used for the controlling fx Analyzer specific features. &lt;br&gt;</td></tr><tr><td><a href="FxAtx.html">FxAtx</a></td><td><code>spm.fx.atx</code></td><td>1</td><td>5</td><td>FxAtx class is used for the controlling fx ATX specific features. &lt;br&gt;</td></tr><tr><td><a href="FxCamera.html">FxCamera</a></td><td><code>spm.fx.cameras</code></td><td>0</td><td>1</td><td>FxCamera class is used for the controlling Camera specific features. &lt;br&gt;</td></tr><tr><td><a href="FxChipCarriers.html">FxChipCarriers</a></td><td><code>spm.fx.chipCarriers</code></td><td>0</td><td>2</td><td>FxChipCarriers class is used for the controlling fx ChipCarrier specific features. &lt;br&gt;</td></tr><tr><td><a href="FxLaf.html">FxLaf</a></td><td><code>spm.fx.laf</code></td><td>3</td><td>2</td><td>FxLaf class is used for the controlling fx laser AF specific features. &lt;br&gt;</td></tr><tr><td><a href="FxOpticsStage.html">FxOpticsStage</a></td><td><code>spm.fx.optics</code></td><td>0</td><td>3</td><td>FxOpticsStage class is used for the controlling fx Optics specific features. &lt;br&gt;</td></tr><tr><td><a href="FxProbeExchanger.html">FxProbeExchanger</a></td><td><code>spm.fx.probeExchanger</code></td><td>2</td><td>12</td><td>FxProbeExchanger class is used for the controlling fx ProbeExchanger specific features. &lt;br&gt;</td></tr><tr><td><a href="FxPsPdStage.html">FxPsPdStage</a></td><td><code>spm.fx.pspd</code></td><td>0</td><td>3</td><td>FxPspdStage class is used for the controlling fx Pspd Stage specific features. &lt;br&gt;</td></tr><tr><td><a href="FxSample.html">FxSample</a></td><td><code>spm.fx.sample</code></td><td>1</td><td>0</td><td>FxSample class is used for the controlling fx Sample specific features. &lt;br&gt;</td></tr><tr><td><a href="FxSld.html">FxSld</a></td><td><code>spm.fx.sld</code></td><td>0</td><td>1</td><td>FxSld class is used for the controlling fx Sld specific features. &lt;br&gt;</td></tr><tr><td><a href="Head.html">Head</a></td><td><code>spm.head</code></td><td>13</td><td>2</td><td>Head class is used for the access to head part.</td></tr><tr><td><a href="Kpfm.html">Kpfm</a></td><td><code>spm.kpfm</code></td><td>8</td><td>4</td><td>KPFM class is used for `KPFM Mode` functions.</td></tr><tr><td><a href="Ncm.html">Ncm</a></td><td><code>spm.ncm</code></td><td>9</td><td>4</td><td>NCM class is used for `Non Contact Mode` functions.</td></tr><tr><td><a href="Pfm.html">Pfm</a></td><td><code>spm.pfm</code></td><td>4</td><td>2</td><td>PFM class is used for `PFM Mode` functions.</td></tr><tr><td><a href="PspdStage.html">PspdStage</a></td><td><code>spm.pspdstage</code></td><td>0</td><td>1</td><td>PspdStage class is used for the controlling PSPD stage. &lt;br&gt;</td></tr><tr><td><a href="Scm.html">Scm</a></td><td><code>spm.scm</code></td><td>1</td><td>1</td><td>Scm class is used for `SCM Mode` functions.</td></tr><tr><td><a href="Spect.html">Spect</a></td><td><code>spm.ad</code></td><td>6</td><td>3</td><td>Spect class is used for the access to each spectoscopy mode. &lt;br&gt;</td></tr><tr><td><a href="Spm.html">Spm</a></td><td><code>spm</code></td><td>35</td><td>5</td><td>Spm class is used for the access to major function- and hardware-related parts of NX.</td></tr><tr><td><a href="Tfm.html">Tfm</a></td><td><code>spm.tfm</code></td><td>4</td><td>4</td><td>Tfm class is used for `TFM Mode` functions.</td></tr><tr><td><a href="Vision.html">Vision</a></td><td><code>spm.vision</code></td><td>1</td><td>1</td><td>Vision class is used for the access to the Vision part.</td></tr><tr><td><a href="XYScanner.html">XYScanner</a></td><td><code>spm.xyscanner</code></td><td>0</td><td>2</td><td>XYScanner class is used for the access to the XYScanner part.</td></tr><tr><td><a href="XYServo.html">XYServo</a></td><td><code>spm.xyservo</code></td><td>1</td><td>0</td><td>XYServo class is used for the access to the XYServo part.</td></tr><tr><td><a href="XYStage.html">XYStage</a></td><td><code>spm.xystage</code></td><td>5</td><td>4</td><td>XYStage class is used for the access to the xy stage.</td></tr><tr><td><a href="ZScanner.html">ZScanner</a></td><td><code>spm.zscanner</code></td><td>12</td><td>3</td><td>ZScanner class is used for the access to the ZScanner part.</td></tr><tr><td><a href="ZServo.html">ZServo</a></td><td><code>spm.zservo</code></td><td>3</td><td>0</td><td>ZServo class is used for the access to the ZServo part.</td></tr><tr><td><a href="ZServoSetpoint.html">ZServoSetpoint</a></td><td><code>spm.zservo.setpoint</code></td><td>6</td><td>0</td><td>ZServoSetpoint class is used for the access to the ZServo Setpoint.</td></tr><tr><td><a href="ZStage.html">ZStage</a></td><td><code>spm.zstage</code></td><td>6</td><td>6</td><td>ZStage class is used for the controlling z stage. &lt;br&gt;</td></tr></tbody></table></div>
+<h2 id="module-app">App</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="App.html">App</a></td><td><code>app</code></td><td>10</td><td>15</td><td>App</td></tr><tr><td><a href="AutoMode.html">AutoMode</a></td><td><code>app.auto</code></td><td>1</td><td>0</td><td>AutoMode class gives access to the auto mode configuration.</td></tr><tr><td><a href="Msg.html">Msg</a></td><td><code>app.msg</code></td><td>7</td><td>4</td><td>Msg class is used for sending message to ui. &lt;br&gt;</td></tr><tr><td><a href="Ui.html">Ui</a></td><td><code>app.ui</code></td><td>1</td><td>2</td><td>Ui class gives access to the user interface: display mode and vision size.</td></tr></tbody></table></div>
+<h2 id="module-facility">Facility</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="Facility.html">Facility</a></td><td><code>facility</code></td><td>0</td><td>0</td><td>Facility class is used for the access to major function- and hardware-related parts of NX.</td></tr></tbody></table></div>
+<h2 id="module-other">Other</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="Lockin.html">Lockin</a></td><td><code>spm.lockin1</code></td><td>3</td><td>0</td><td>Lockin class is used for the access to the Lock-In Amplifier part.</td></tr><tr><td><a href="LockinDetector.html">LockinDetector</a></td><td><code>spm.lockin1.detector</code></td><td>3</td><td>0</td><td>LockinDetector class is used for the access to the Lock-In Amplifier detector part.</td></tr><tr><td><a href="LockinModulator.html">LockinModulator</a></td><td><code>spm.lockin1.modulator</code></td><td>3</td><td>0</td><td>LockinModulator class is used for the access to the Lock-In Amplifier modulator part.</td></tr><tr><td><a href="Scan.html">Scan</a></td><td><code>spm.scan</code></td><td>19</td><td>6</td><td>Scan class is used for the access to the scan part and imaging process.</td></tr><tr><td><a href="ScanChannels.html">ScanChannels</a></td><td><code>spm.scan.channels</code></td><td>1</td><td>3</td><td>ScanChannels class is used for the access to the scan channels</td></tr></tbody></table></div>
+<h2 id="module-spmaddons">SpmAddons</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="SpmAddons.html">SpmAddons</a></td><td><code>spm.addons</code></td><td>1</td><td>1</td><td>SpmAddons class is used for the access to addon parts of NX.</td></tr></tbody></table></div>
+<h2 id="module-spmcapability">SpmCapability</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="SpmCapability.html">SpmCapability</a></td><td><code>spm.capability</code></td><td>3</td><td>0</td><td>SpmCapability class is used to findout capabilities of spm</td></tr></tbody></table></div>
+<h2 id="module-wf1948">Wf1948</h2>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Access</th><th>Properties</th><th>Methods</th><th></th></tr></thead><tbody><tr><td><a href="Wf1948.html">Wf1948</a></td><td><code>spm.addons.wf1948</code></td><td>2</td><td>1</td><td>Wf1948</td></tr></tbody></table></div>
+</main>
+</body>
+</html>

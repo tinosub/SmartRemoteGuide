@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설치 가이드</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">개요</a><a href="installation.html" class="here">설치</a><a href="server-setup.html">서버 설정</a><a href="api-guide.html">API</a><a href="examples.html">예제</a><a href="protocol.html">프로토콜</a><a href="troubleshooting.html">트러블슈팅</a><a href="compatibility.html">호환성</a><a href="CHANGELOG.html">변경 이력</a><a href="../powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="../installation.html">English</a></nav>
+<main>
+<h1 id="설치-가이드">설치 가이드</h1>
+<p><code>smartremote</code> Python SDK를 설치하고 검증하는 방법. 클라이언트 쪽만 다룬다. SmartScan 안의 서버를 켜는 것은 <a href="server-setup.html">서버 설정 가이드</a>이고, 장비와 통신하려면 둘 다 필요하다.</p>
+<p>목표 상태: <code>import smartremote</code>가 되는 Python 3.8+ 인터프리터. 하드웨어 없이 번들 mock 서버로 검증까지 마친 상태.</p>
+<p>(<a href="../installation.html">English</a>)</p>
+<hr>
+<h2 id="1-요구사항">1. 요구사항</h2>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>요구</th><th>비고</th></tr></thead><tbody><tr><td>Python</td><td>3.8 이상</td><td>3.11 권장. Qt 예제는 3.11에서 검증됨</td></tr><tr><td>런타임 의존성</td><td><code>pyzmq &gt;= 22</code></td><td>자동 설치된다</td></tr><tr><td>OS</td><td>Windows / Linux / macOS</td><td>순수 Python이라 컴파일 산출물이 없다</td></tr><tr><td>서버</td><td>SmartRemote V2가 켜진 SmartScan</td><td>실사용에만 필요. 설치 자체에는 불필요</td></tr></tbody></table></div>
+<p>SDK는 순수 Python 휠(<code>py3-none-any</code>)이라 모든 환경에 같은 파일을 설치한다.</p>
+<h2 id="2-가상환경-만들기">2. 가상환경 만들기</h2>
+<p><strong>반드시 가상환경에 설치한다.</strong> SmartScan이 도는 PC에는 <code>PATH</code> 앞쪽에 SDK를 import할 수 없는 구버전 Python이 있는 경우가 많고, venv 인터프리터를 전체 경로로 직접 호출하면 잘못된 인터프리터를 집는 일이 없다.</p>
+<p>Windows:</p>
+<pre><code class="lang-bat">py -3.11 -m venv C:\smartremote-venv
+C:\smartremote-venv\Scripts\python.exe --version
+C:\smartremote-venv\Scripts\python.exe -m pip install --upgrade pip</code></pre>
+<p>Linux / macOS:</p>
+<pre><code class="lang-bash">python3.11 -m venv ~/smartremote-venv
+~/smartremote-venv/bin/python --version
+~/smartremote-venv/bin/python -m pip install --upgrade pip</code></pre>
+<p>이 문서에서는 그 인터프리터를 <code>PY</code>로 줄여 쓴다. 셸마다 한 번 설정한다:</p>
+<pre><code class="lang-bat">rem cmd
+set PY=C:\smartremote-venv\Scripts\python.exe</code></pre>
+<pre><code class="lang-powershell"># PowerShell
+$PY = &quot;C:\smartremote-venv\Scripts\python.exe&quot;</code></pre>
+<pre><code class="lang-bash"># bash
+PY=~/smartremote-venv/bin/python</code></pre>
+<blockquote><p><code>activate</code>에 의존하지 말고 인터프리터 경로를 직접 쓴다. 패키지는 venv 안에만 설치되므로, 맨 <code>python</code>이나 <code>py -3.11</code>은 패키지가 없는 다른 인터프리터로 떨어질 수 있다.</p></blockquote>
+<h2 id="3-패키지-설치">3. 패키지 설치</h2>
+<p>SDK는 배포 패키지의 <code>dist</code> 폴더에 휠로 들어 있다:</p>
+<pre><code>dist/smartremote-0.1.0-py3-none-any.whl</code></pre>
+<pre><code class="lang-bat">%PY% -m pip install dist\smartremote-0.1.0-py3-none-any.whl</code></pre>
+<h3 id="무엇을-설치해야-하나">무엇을 설치해야 하나</h3>
+<p>휠이 의존성을 선언하고 있으므로 <strong><code>smartremote</code> 하나만 설치하면 된다</strong> — pip가 <code>pyzmq</code>를 자동으로 끌어온다. extras는 해당 기능을 쓸 때만 필요하다.</p>
+<div class="table-wrap"><table><thead><tr><th>상황</th><th>설치할 것</th><th>비고</th></tr></thead><tbody><tr><td>인터넷이 되는 PC</td><td><code>smartremote</code> 휠 하나</td><td><code>pyzmq</code>가 함께 설치된다</td></tr><tr><td>오프라인 / 망분리 PC</td><td><code>smartremote</code> <strong>와</strong> <code>pyzmq</code> 휠을 미리 모아서</td><td><a href="#오프라인-망분리-pc">오프라인 / 망분리 PC</a> 참고</td></tr><tr><td>trace를 배열로 다룰 때</td><td><code>numpy</code> extra 추가</td><td></td></tr><tr><td><code>examples/gui_qt.py</code> 실행</td><td><code>gui</code> extra 추가 (PySide6)</td><td></td></tr></tbody></table></div>
+<h3 id="extras">extras</h3>
+<div class="table-wrap"><table><thead><tr><th>extra</th><th>함께 설치되는 것</th><th>필요한 경우</th></tr></thead><tbody><tr><td><em>(없음)</em></td><td><code>pyzmq</code></td><td>일반 SDK 사용, <code>status.py</code>, <code>run_script.py</code></td></tr><tr><td><code>numpy</code></td><td><code>numpy &gt;= 1.19</code></td><td>trace 데이터를 배열로 다룰 때</td></tr><tr><td><code>gui</code></td><td><code>PySide6 &gt;= 6.5</code></td><td><code>examples/gui_qt.py</code> 실행</td></tr></tbody></table></div>
+<p>인자 전체를 따옴표로 감싼다 — 대부분의 셸이 맨 대괄호를 먹는다:</p>
+<pre><code class="lang-bat">%PY% -m pip install &quot;dist\smartremote-0.1.0-py3-none-any.whl[gui,numpy]&quot;</code></pre>
+<p>모든 예제를 실행하려면 예제 requirements를 쓴다. <code>examples/gui.py</code>가 플롯에 쓰는 <code>matplotlib</code>이 포함된다:</p>
+<pre><code class="lang-bat">%PY% -m pip install -r examples\requirements.txt</code></pre>
+<h3 id="오프라인-망분리-pc">오프라인 / 망분리 PC</h3>
+<p>휠과 의존성을 대상 PC로 복사한 뒤, 인덱스 대신 디렉터리에서 설치한다:</p>
+<pre><code class="lang-bat">rem 인터넷이 되는 PC에서
+%PY% -m pip download pyzmq -d wheelhouse
+copy dist\smartremote-0.1.0-py3-none-any.whl wheelhouse
+
+rem 대상 PC에서
+%PY% -m pip install --no-index --find-links wheelhouse smartremote</code></pre>
+<p><code>pyzmq</code>는 플랫폼 휠이므로, 대상 PC와 <strong>OS·아키텍처·Python 마이너 버전이 같은</strong> PC에서 내려받아야 한다.</p>
+<h2 id="4-설치-검증">4. 설치 검증</h2>
+<p>장비가 필요 없다 — 패키지에 mock 서버가 들어 있다.</p>
+<pre><code class="lang-bat">%PY% -c &quot;import smartremote; print(smartremote.__version__)&quot;
+%PY% -m smartremote.mock</code></pre>
+<p>mock은 <code>127.0.0.1</code>에 cmd <code>:5581</code>, monitor <code>:5582</code>, bulk <code>:5583</code>을 bind하고 포그라운드로 떠 있는다. 다른 셸에서:</p>
+<pre><code class="lang-bat">%PY% examples\status.py --host 127.0.0.1</code></pre>
+<p><code>product : MOCK-FX40</code>으로 시작하는 출력이 나오면 클라이언트 쪽 설치는 정상이다.</p>
+<p>더 짧게는, 예제가 전용 포트로 자체 mock을 띄울 수 있어 아무것도 미리 실행할 필요가 없다:</p>
+<pre><code class="lang-bat">%PY% examples\status.py --mock</code></pre>
+<h2 id="5-제거">5. 제거</h2>
+<pre><code class="lang-bat">%PY% -m pip uninstall smartremote</code></pre>
+<p>가상환경 디렉터리를 지우면 설치한 것이 모두 사라진다.</p>
+<hr>
+<h2 id="다음">다음</h2>
+<ul><li><a href="server-setup.html">서버 설정 가이드</a> — 장비에서 SmartRemote V2 켜기</li><li><a href="api-guide.html">API 가이드</a> — SDK API</li><li><a href="examples.html">예제 가이드</a> — <code>examples/</code>에 들어 있는 것</li><li><a href="troubleshooting.html">트러블슈팅</a> — 연결이 안 될 때</li></ul>
+</main>
+</body>
+</html>

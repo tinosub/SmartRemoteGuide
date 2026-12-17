@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서버 설정 · 연결 가이드</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">개요</a><a href="installation.html">설치</a><a href="server-setup.html" class="here">서버 설정</a><a href="api-guide.html">API</a><a href="examples.html">예제</a><a href="protocol.html">프로토콜</a><a href="troubleshooting.html">트러블슈팅</a><a href="compatibility.html">호환성</a><a href="CHANGELOG.html">변경 이력</a><a href="../powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="../server-setup.html">English</a></nav>
+<main>
+<h1 id="서버-설정-연결-가이드">서버 설정 · 연결 가이드</h1>
+<p>SmartRemote V2 서버는 SmartScan에 내장되어 있지만 <strong>기본값은 꺼짐</strong>이다. 아래 스위치를 켜지 않으면 SmartScan은 레거시 v1 엔드포인트로 동작하고, SDK는 핸드셰이크 단계에서 실패한다. 이 문서는 서버를 켜고, 검증하고, 다른 PC에서 접근하는 방법을 다룬다.</p>
+<p>(<a href="../server-setup.html">English</a>)</p>
+<hr>
+<h2 id="1-서버가-무엇인가">1. &quot;서버&quot;가 무엇인가</h2>
+<p>SmartRemote V2는 SmartScan 프로세스 안에서 네트워크 채널 3개를 연다:</p>
+<div class="table-wrap"><table><thead><tr><th>채널</th><th>주소</th><th>전달 내용</th></tr></thead><tbody><tr><td>cmd</td><td><code>tcp://127.0.0.1:5581</code></td><td>요청과 응답</td></tr><tr><td>monitor</td><td><code>tcp://127.0.0.1:5582</code></td><td>스크립트 진행 이벤트</td></tr><tr><td>bulk</td><td><code>tcp://127.0.0.1:5583</code></td><td>trace 라인, 결과 payload</td></tr></tbody></table></div>
+<p>주소는 고정되어 있어 바꿀 수 없다. 그 의미는 <a href="#5-원격-접근">원격 접근</a>을 볼 것.</p>
+<h2 id="2-smartremote-v2-켜기">2. SmartRemote V2 켜기</h2>
+<p>서버 버전은 기동 시 SmartScan 장비 DB의 키 하나로 결정된다:</p>
+<div class="table-wrap"><table><thead><tr><th><code>smartRemoteV2.support</code></th><th>결과</th></tr></thead><tbody><tr><td>없음 또는 <code>false</code></td><td><code>:5581</code>의 레거시 v1. SDK는 연결되지만 <code>capabilities</code> 핸드셰이크가 실패한다</td></tr><tr><td><code>true</code></td><td>V2 활성 — cmd / monitor / bulk가 bind된다</td></tr></tbody></table></div>
+<h3 id="21-db-파일-찾기">2.1 DB 파일 찾기</h3>
+<p>SmartScan은 다음 순서로 <code>spmV2.db</code>(SQLite)를 찾는다:</p>
+<ol><li>커맨드라인으로 지정한 디렉터리</li><li>실행 파일이 있는 디렉터리</li><li><code>C:\Park Systems\SmartScan\bin</code></li></ol>
+<p>해당 디렉터리에 구형 <code>spm.db</code>만 있으면 첫 기동에서 <code>spmV2.db</code>로 마이그레이션되고 타임스탬프가 붙은 백업이 남는다. <strong>마이그레이션된 <code>spmV2.db</code>를 편집</strong>해야 한다. v1 파일이 아니다.</p>
+<h3 id="22-방법-a-db-browser-for-sqlite">2.2 방법 A — DB Browser for SQLite</h3>
+<p><a href="https://sqlitebrowser.org/">DB Browser for SQLite</a>로 키를 직접 편집한다. 설정은 <code>info</code> 테이블의 한 행이다.</p>
+<ol><li>SmartScan을 종료한다.</li><li>DB를 백업한다: <code>copy spmV2.db spmV2.db.bak</code>.</li><li>DB Browser for SQLite를 실행하고 <code>spmV2.db</code>를 연다(<strong>Open Database</strong>).</li><li><strong>Browse Data</strong> 탭에서 <code>info</code> 테이블을 선택한다.</li><li><code>key</code> 열의 필터 칸에 <code>smartRemoteV2</code>를 입력한다. <code>smartRemoteV2.support</code> 행이 있으면 <code>value</code> 셀을 더블클릭해 <code>true</code>로 바꾼다.</li><li>행이 없으면 <strong>New Record</strong>를 눌러 <code>key</code> = <code>smartRemoteV2.support</code>, <code>value</code> = <code>true</code>를 입력한다.</li><li><strong>Write Changes</strong>(Ctrl+S)를 눌러 저장하고 DB Browser for SQLite를 닫는다.</li></ol>
+<blockquote><p>SmartScan이 켜진 채로 DB를 편집하지 않는다. 두 프로세스가 같은 SQLite 파일을 잡는다. 종료 → 편집 → 재기동 순서로 한다.</p>
+<p><code>spmV2.db</code>에는 장비 캘리브레이션과 파트 설정이 모두 들어 있다. 편집 전에 복사본을 떠 둔다.</p></blockquote>
+<h3 id="23-방법-b-smartscan-powerscript-편집-창">2.3 방법 B — SmartScan PowerScript 편집 창</h3>
+<p>DB를 직접 건드리지 않고 SmartScan 안에서도 서버 버전을 바꿀 수 있다.</p>
+<ol><li>SmartScan에서 <strong>PowerScript</strong> 편집 창을 연다.</li><li><strong>use SmartRemote V2</strong> 체크 박스를 설정한다.</li></ol>
+<div class="table-wrap"><table><thead><tr><th><strong>use SmartRemote V2</strong></th><th>결과</th></tr></thead><tbody><tr><td>체크</td><td>SmartRemote V2가 활성화된다</td></tr><tr><td>체크 해제</td><td>SmartRemote V1을 사용한다</td></tr></tbody></table></div>
+<h3 id="24-재기동">2.4 재기동</h3>
+<p>이 키는 초기화 중 한 번만 읽히므로, 실행 중인 SmartScan은 변경을 반영하지 않는다. 재시작한다.</p>
+<h2 id="3-검증">3. 검증</h2>
+<p><strong>로그</strong> — 확인할 줄:</p>
+<pre><code>smartremote v2 initialized   cmd=tcp://127.0.0.1:5581 monitor=...:5582 bulk=...:5583</code></pre>
+<p><strong>포트:</strong></p>
+<pre><code class="lang-bat">netstat -ano | findstr &quot;5581 5582 5583&quot;</code></pre>
+<p>세 개가 모두 listening이어야 한다. <code>:5581</code> 하나만 떠 있으면 v1이 돌고 있는 것이다 — 키가 반영되지 않았다.</p>
+<p><strong>클라이언트에서</strong> (<code>PY</code>는 <a href="installation.html">설치 가이드</a> 참고):</p>
+<pre><code class="lang-bat">%PY% examples\status.py --host 127.0.0.1</code></pre>
+<pre><code>product       : FX40
+protocol      : smartremote/1.1
+methods       : cancel, capabilities, geometry_query, js_cmd, js_connect, js_run, pos_query, scan_query, stream_trace
+sources       : [&#x27;line&#x27;, &#x27;image&#x27;, &#x27;auto&#x27;]</code></pre>
+<h2 id="4-롤백">4. 롤백</h2>
+<p>값을 <code>false</code>로 바꾸거나(또는 행을 지우고) 재기동하면 v1 동작으로 돌아간다.</p>
+<h2 id="5-원격-접근">5. 원격 접근</h2>
+<p><strong>소켓은 <code>127.0.0.1</code>에만 bind된다.</strong> 다른 PC의 클라이언트는 직접 접근할 수 없고, 이를 바꿀 설정 키도 없다. 지원되는 구성은 두 가지다:</p>
+<p><strong>a. 장비 PC에서 클라이언트 실행(기본).</strong> <code>127.0.0.1</code>을 쓴다:</p>
+<pre><code class="lang-python">SmartRemote(&quot;127.0.0.1&quot;)</code></pre>
+<p><strong>b. 다른 PC에서 실행 — SSH로 포트 포워딩.</strong> 세 포트를 모두 포워딩한다. SDK는 전달한 host로 monitor·bulk 엔드포인트를 만든다:</p>
+<pre><code class="lang-bash">ssh -N -L 5581:127.0.0.1:5581 \
+       -L 5582:127.0.0.1:5582 \
+       -L 5583:127.0.0.1:5583 operator@instrument-pc</code></pre>
+<p>그 다음 클라이언트 쪽에서 <code>127.0.0.1</code>로 연결하면 터널이 실어 나른다.</p>
+<h3 id="보안">보안</h3>
+<p>이 채널들에는 <strong>인증·인가·암호화가 전혀 없다.</strong> cmd 소켓을 열 수 있는 쪽은 장비에서 임의의 PowerScript를 실행할 수 있다 — 즉 스테이지를 움직이고 스캐너를 구동할 수 있다. 따라서:</p>
+<ul><li>신뢰할 수 없는 네트워크에 이 포트를 bind하거나 포워딩하지 않는다.</li><li>SSH 터널이 곧 접근 제어다. SSH 계정을 그에 맞게 관리한다.</li><li>5581-5583을 외부에서 막는 호스트 방화벽 규칙을 두는 편이 낫다.</li></ul>
+<h2 id="6-포트가-이미-사용-중일-때">6. 포트가 이미 사용 중일 때</h2>
+<p>다른 프로세스가 5581-5583을 잡고 있으면 소켓이 뜨지 않는다:</p>
+<pre><code class="lang-bat">netstat -ano | findstr &quot;5581&quot;
+tasklist /fi &quot;pid eq &lt;pid&gt;&quot;</code></pre>
+<p>흔한 원인은 SmartScan 두 번째 인스턴스이거나, 이전 테스트에서 남은 mock 서버 (<code>python -m smartremote.mock</code>)다.</p>
+<hr>
+<h2 id="다음">다음</h2>
+<ul><li><a href="api-guide.html">API 가이드</a> — Python으로 장비 제어하기</li><li><a href="protocol.html">프로토콜 레퍼런스</a> — 다른 언어 클라이언트를 위한 와이어 포맷</li><li><a href="troubleshooting.html">트러블슈팅</a></li></ul>
+</main>
+</body>
+</html>

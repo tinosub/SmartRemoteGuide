@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation Guide</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">Overview</a><a href="installation.html" class="here">Installation</a><a href="server-setup.html">Server Setup</a><a href="api-guide.html">API Guide</a><a href="examples.html">Examples</a><a href="protocol.html">Protocol</a><a href="troubleshooting.html">Troubleshooting</a><a href="compatibility.html">Compatibility</a><a href="CHANGELOG.html">Changelog</a><a href="powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="ko/installation.html">한국어</a></nav>
+<main>
+<h1 id="installation-guide">Installation Guide</h1>
+<p>How to get the <code>smartremote</code> Python SDK installed and verified. It covers the client side only — enabling the server inside SmartScan is <a href="server-setup.html">Server Setup</a>, and you need both before anything talks to an instrument.</p>
+<p>Target state: a Python 3.8+ interpreter that can <code>import smartremote</code>, verified against the bundled mock server without any hardware.</p>
+<hr>
+<h2 id="1-requirements">1. Requirements</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Requirement</th><th>Note</th></tr></thead><tbody><tr><td>Python</td><td>3.8 or newer</td><td>3.11 recommended; the Qt example is verified on 3.11</td></tr><tr><td>Runtime dependency</td><td><code>pyzmq &gt;= 22</code></td><td>installed automatically</td></tr><tr><td>OS</td><td>Windows / Linux / macOS</td><td>pure Python, no compiled parts of our own</td></tr><tr><td>Server</td><td>SmartScan with SmartRemote V2 enabled</td><td>only needed for live use, not for install</td></tr></tbody></table></div>
+<p>The SDK is a pure-Python wheel (<code>py3-none-any</code>), so the same artifact installs everywhere.</p>
+<h2 id="2-create-a-virtual-environment">2. Create a virtual environment</h2>
+<p>Always install into a virtual environment. A machine running SmartScan often has an older system Python on <code>PATH</code> that cannot import the SDK, and calling the venv interpreter by its full path avoids picking up the wrong one.</p>
+<p>Windows:</p>
+<pre><code class="lang-bat">py -3.11 -m venv C:\smartremote-venv
+C:\smartremote-venv\Scripts\python.exe --version
+C:\smartremote-venv\Scripts\python.exe -m pip install --upgrade pip</code></pre>
+<p>Linux / macOS:</p>
+<pre><code class="lang-bash">python3.11 -m venv ~/smartremote-venv
+~/smartremote-venv/bin/python --version
+~/smartremote-venv/bin/python -m pip install --upgrade pip</code></pre>
+<p>The rest of this guide writes that interpreter as <code>PY</code>. Set it once per shell:</p>
+<pre><code class="lang-bat">rem cmd
+set PY=C:\smartremote-venv\Scripts\python.exe</code></pre>
+<pre><code class="lang-powershell"># PowerShell
+$PY = &quot;C:\smartremote-venv\Scripts\python.exe&quot;</code></pre>
+<pre><code class="lang-bash"># bash
+PY=~/smartremote-venv/bin/python</code></pre>
+<blockquote><p>Prefer the explicit interpreter path over <code>activate</code>. Packages are installed into the venv only; a bare <code>python</code> or <code>py -3.11</code> may resolve to a different interpreter that has none of them.</p></blockquote>
+<h2 id="3-install-the-package">3. Install the package</h2>
+<p>The SDK ships as a wheel in the <code>dist</code> folder of the distribution package:</p>
+<pre><code>dist/smartremote-0.1.0-py3-none-any.whl</code></pre>
+<pre><code class="lang-bat">%PY% -m pip install dist\smartremote-0.1.0-py3-none-any.whl</code></pre>
+<h3 id="what-you-need-to-install">What you need to install</h3>
+<p>The wheel declares its own dependencies, so <strong>installing <code>smartremote</code> is enough</strong> — pip pulls <code>pyzmq</code> in automatically. Extras are needed only for what they enable.</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Install</th><th>Note</th></tr></thead><tbody><tr><td>PC with internet access</td><td>the <code>smartremote</code> wheel only</td><td><code>pyzmq</code> comes with it</td></tr><tr><td>Offline / air-gapped PC</td><td><code>smartremote</code> <strong>and</strong> <code>pyzmq</code> wheels, collected in advance</td><td>see <a href="#offline-air-gapped-machines">Offline / air-gapped machines</a></td></tr><tr><td>trace data as arrays</td><td>add the <code>numpy</code> extra</td><td></td></tr><tr><td>run <code>examples/gui_qt.py</code></td><td>add the <code>gui</code> extra (PySide6)</td><td></td></tr></tbody></table></div>
+<h3 id="extras">Extras</h3>
+<div class="table-wrap"><table><thead><tr><th>Extra</th><th>Pulls in</th><th>Install it when</th></tr></thead><tbody><tr><td><em>(none)</em></td><td><code>pyzmq</code></td><td>normal SDK use, <code>status.py</code>, <code>run_script.py</code></td></tr><tr><td><code>numpy</code></td><td><code>numpy &gt;= 1.19</code></td><td>you want trace data as arrays</td></tr><tr><td><code>gui</code></td><td><code>PySide6 &gt;= 6.5</code></td><td>you run <code>examples/gui_qt.py</code></td></tr></tbody></table></div>
+<p>Quote the whole argument — most shells eat bare square brackets:</p>
+<pre><code class="lang-bat">%PY% -m pip install &quot;dist\smartremote-0.1.0-py3-none-any.whl[gui,numpy]&quot;</code></pre>
+<p>To run every example, install the example requirements instead; they add <code>matplotlib</code>, which <code>examples/gui.py</code> uses for its plot:</p>
+<pre><code class="lang-bat">%PY% -m pip install -r examples\requirements.txt</code></pre>
+<h3 id="offline-air-gapped-machines">Offline / air-gapped machines</h3>
+<p>Copy the wheel plus its dependencies to the target machine and install from a directory instead of an index:</p>
+<pre><code class="lang-bat">rem on a connected machine
+%PY% -m pip download pyzmq -d wheelhouse
+copy dist\smartremote-0.1.0-py3-none-any.whl wheelhouse
+
+rem on the target machine
+%PY% -m pip install --no-index --find-links wheelhouse smartremote</code></pre>
+<p><code>pyzmq</code> ships as a platform wheel, so download it on a machine with the same OS, architecture and Python minor version as the target.</p>
+<h2 id="4-verify-the-install">4. Verify the install</h2>
+<p>No instrument is needed — the package bundles a mock server.</p>
+<pre><code class="lang-bat">%PY% -c &quot;import smartremote; print(smartremote.__version__)&quot;
+%PY% -m smartremote.mock</code></pre>
+<p>The mock binds cmd <code>:5581</code>, monitor <code>:5582</code> and bulk <code>:5583</code> on <code>127.0.0.1</code> and stays in the foreground. In a second shell:</p>
+<pre><code class="lang-bat">%PY% examples\status.py --host 127.0.0.1</code></pre>
+<p>Expected output starts with <code>product : MOCK-FX40</code>. If it does, the client side is correctly installed.</p>
+<p>Shorter still — the examples can start their own in-process mock on isolated ports, so nothing else has to be running:</p>
+<pre><code class="lang-bat">%PY% examples\status.py --mock</code></pre>
+<h2 id="5-uninstall">5. Uninstall</h2>
+<pre><code class="lang-bat">%PY% -m pip uninstall smartremote</code></pre>
+<p>Deleting the virtual environment directory removes everything the SDK installed.</p>
+<hr>
+<h2 id="next">Next</h2>
+<ul><li><a href="server-setup.html">Server Setup</a> — enable SmartRemote V2 on the instrument</li><li><a href="api-guide.html">API Guide</a> — the SDK&#x27;s API</li><li><a href="examples.html">Examples</a> — what ships in <code>examples/</code></li><li><a href="troubleshooting.html">Troubleshooting</a> — when something does not connect</li></ul>
+</main>
+</body>
+</html>

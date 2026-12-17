@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approach — PowerScript API</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">PowerScript API</span><a href="index.html">All classes</a><a href="../index.html">SDK documentation</a><span class="spacer"></span><span style="font-size:14px;color:var(--muted)">Approach</span></nav>
+<main>
+<h1 id="approach">Approach</h1>
+<p>Access: <code>spm.approach</code></p>
+<p><strong>Approach</strong> class is used for the access to approach functions.</p><p>The expression of the instance: <code>spm.approach</code></p><p>e.g.</p><p><code>spm.approach.start(&quot;quickAndSafe&quot;);</code></p>
+<h2 id="properties">Properties</h2>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code>String</code></td><td>read-only</td><td><span style="color:var(--muted)">—</span></td></tr><tr><td><code>isApproached</code></td><td><code>Boolean</code></td><td>read-only</td><td><p>true while the tip is approached to the surface</p></td></tr><tr><td><code>isRunning</code></td><td><code>Boolean</code></td><td>read-only</td><td><p>true while an approach is in progress</p></td></tr><tr><td><code>isRetryPending</code></td><td><code>Boolean</code></td><td>read-only</td><td><p>true while a retry approach is pending</p></td></tr></tbody></table></div>
+<h4>state — example</h4><pre><code>var s = spm.approach.state; // &quot;idle&quot;, &quot;prepare&quot;, &quot;quick&quot;, &quot;slow&quot;, &quot;inc&quot;, &quot;incz&quot;</code></pre>
+<h2 id="methods">Methods</h2>
+<h3 id="stop"><code>spm.approach.stop()</code></h3>
+<p>This <code>requests</code> approach abort and returns without waiting</p>
+<h3 id="stopandwait"><code>spm.approach.stopAndWait()</code></h3>
+<p>This stops approach action and wait until actually stopped</p>
+<h3 id="start"><code>spm.approach.start(type, args)</code></h3>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code>String</code></td><td></td><td><p>approach type to select (case insensitive)</p><p><code>&quot;quick&quot;</code>, <code>&quot;q&quot;</code> for quick approach</p><p><code>&quot;quickAndsafe&quot;</code>, <code>&quot;q+s&quot;</code> for quick-and-safe approach</p><p><code>&quot;incremental&quot;</code>, <code>&quot;inc&quot;</code> for incremental approach</p><p><code>&quot;incrementalzscanner&quot;</code>, <code>&quot;incz&quot;</code> for incremental-zscanner approach</p></td></tr></tbody></table></div>
+<pre><code>spm.approach.start(&quot;quick&quot;);
+	spm.approach.start(&quot;quickAndSafe&quot;);
+	spm.approach.start(&quot;incremental&quot;);
+	spm.approach.start(&quot;incrementalzscanner&quot;);</code></pre>
+<h3 id="setoption"><code>spm.approach.setOption(option)</code></h3>
+<p>spm.approach.setOption(option);</p>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>option</code></td><td><code>Object</code></td><td></td><td><p>This is an aggregation of approach option parameters. It includes <code>quick speed</code>, <code>slow speed</code>, <code>incremental speed</code>,<br><code>error threshold</code>, <code>target position</code> and <code>approach type</code>.</p></td></tr></tbody></table></div>
+<pre><code>var option = {
+		&quot;quickSpeed&quot; : 600.0,
+		&quot;slowSpeed&quot; : 10.0,
+		&quot;incrementalSpeed&quot; : 10.0,
+		&quot;errorThreshold&quot;: 80,
+		&quot;targetPos&quot;: 0.0
+	};</code></pre>
+<h3 id="setretryoption"><code>spm.approach.setRetryOption(option)</code></h3>
+<p>spm.approach.setRetryOption(option);</p>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>option</code></td><td><code>Object</code></td><td></td><td><p>retry approach option parameters.</p></td></tr></tbody></table></div>
+<pre><code>var option = {
+		&quot;useRetryDistance&quot; : false,
+		&quot;useRetryPspd&quot; : false,
+		&quot;pspdAlignDistance&quot; : 5000.0,
+		&quot;pspdAlignVerticalThreshold&quot; : 10.0,
+		&quot;pspdAlignLateralThreshold&quot; : 10.0,
+		&quot;pspdAlignIntensityThreshold&quot; : 4.0,
+		&quot;useContactModeNCMApproach&quot; : false
+	};</code></pre>
+<h3 id="startwithretry"><code>spm.approach.startWithRetry(type, args)</code></h3>
+<p>Start approach and wait until fully complete including retry approaches.</p>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code>String</code></td><td></td><td><p>approach type</p></td></tr></tbody></table></div>
+<pre><code>spm.approach.startWithRetry(&quot;q+s&quot;);</code></pre>
+</main>
+</body>
+</html>

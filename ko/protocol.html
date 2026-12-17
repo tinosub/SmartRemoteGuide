@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로토콜 레퍼런스 — smartremote/1.1</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">개요</a><a href="installation.html">설치</a><a href="server-setup.html">서버 설정</a><a href="api-guide.html">API</a><a href="examples.html">예제</a><a href="protocol.html" class="here">프로토콜</a><a href="troubleshooting.html">트러블슈팅</a><a href="compatibility.html">호환성</a><a href="CHANGELOG.html">변경 이력</a><a href="../powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="../protocol.html">English</a></nav>
+<main>
+<h1 id="프로토콜-레퍼런스-smartremote11">프로토콜 레퍼런스 — smartremote/1.1</h1>
+<p>smartscan에 내장된 SmartRemote V2 서버와 클라이언트 사이의 와이어 포맷. Python이 아닌 언어(C#, LabVIEW, MATLAB, Rust, ...)로 클라이언트를 만든다면 이 문서를 본다. Python SDK는 이 프로토콜의 한 클라이언트일 뿐, 프로토콜 자체가 아니다.</p>
+<p>Python SDK를 쓴다면 <a href="api-guide.html">API 가이드</a>를 보면 된다. 여기 내용은 SDK가 이미 처리해 준다.</p>
+<p>(<a href="../protocol.html">English</a>)</p>
+<hr>
+<h2 id="1-전송">1. 전송</h2>
+<p>TCP 위의 ZeroMQ, 독립된 소켓 3개:</p>
+<div class="table-wrap"><table><thead><tr><th>채널</th><th>엔드포인트</th><th>서버 소켓</th><th>클라이언트 소켓</th><th>방향</th></tr></thead><tbody><tr><td>cmd</td><td><code>tcp://127.0.0.1:5581</code></td><td><code>ROUTER</code></td><td><code>REQ</code> 또는 <code>DEALER</code></td><td>요청 / 응답</td></tr><tr><td>monitor</td><td><code>tcp://127.0.0.1:5582</code></td><td><code>PUB</code></td><td><code>SUB</code></td><td>서버 → 클라이언트</td></tr><tr><td>bulk</td><td><code>tcp://127.0.0.1:5583</code></td><td><code>PUSH</code></td><td><code>PULL</code></td><td>서버 → 클라이언트</td></tr></tbody></table></div>
+<p>엔드포인트는 고정되어 있고 <code>127.0.0.1</code>에만 bind된다. 다른 PC에서는 터널을 통해 접근한다 — <a href="server-setup.html">서버 설정 가이드</a> 참고.</p>
+<p>클라이언트는 <code>REQ</code>(단순, 엄격한 lock-step)나 <code>DEALER</code>(요청을 여러 개 띄울 수 있음) 중 하나를 쓸 수 있다. 서버는 <code>ROUTER</code>라서 클라이언트 envelope를 보존하며, 긴 <code>js_cmd</code>가 도는 동안에도 다른 요청을 처리한다.</p>
+<h3 id="문자-인코딩">문자 인코딩</h3>
+<div class="table-wrap"><table><thead><tr><th>채널</th><th>인코딩</th></tr></thead><tbody><tr><td>cmd</td><td>들어갈 때 UTF-8, 나올 때 Latin-1</td></tr><tr><td>monitor</td><td>Latin-1</td></tr><tr><td>bulk</td><td>Latin-1</td></tr></tbody></table></div>
+<p>서버는 응답과 발행 메시지를 Latin-1로 인코딩한다. <strong>bulk와 monitor 프레임은 UTF-8이 아니라 Latin-1로 디코딩할 것.</strong> 그러지 않으면 <code>µm</code>, <code>Å</code> 같은 단위 심볼이 깨진다.</p>
+<h2 id="2-cmd-채널">2. cmd 채널</h2>
+<h3 id="요청">요청</h3>
+<p>단일 프레임에 JSON 객체 하나:</p>
+<pre><code class="lang-json">{&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;method&quot;: &quot;js_cmd&quot;, &quot;id&quot;: 7, &quot;params&quot;: &quot;String(spm.scan.rate)&quot;}</code></pre>
+<div class="table-wrap"><table><thead><tr><th>필드</th><th>타입</th><th>비고</th></tr></thead><tbody><tr><td><code>jsonrpc</code></td><td>string</td><td><code>&quot;2.0&quot;</code></td></tr><tr><td><code>method</code></td><td>string</td><td>아래 메서드 표 참고. 대소문자 무시로 매칭</td></tr><tr><td><code>id</code></td><td>int</td><td>응답에 그대로 실린다. 응답·이벤트 상관관계에 쓴다</td></tr><tr><td><code>params</code></td><td>string</td><td><strong>쓰지 않더라도 필수</strong> — 없으면 <code>&quot;&quot;</code>를 보낸다</td></tr></tbody></table></div>
+<p><code>params</code>가 없는 요청은 invalid로 간주되어 조용히 버려진다. 메서드 이름은 조회 전에 소문자로 바뀐다.</p>
+<h3 id="응답">응답</h3>
+<pre><code class="lang-json">{&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;result&quot;: &quot;cmd_run&quot;, &quot;error&quot;: &quot;none&quot;, &quot;id&quot;: 7, &quot;value&quot;: &quot;1.5&quot;}</code></pre>
+<div class="table-wrap"><table><thead><tr><th>필드</th><th>타입</th><th>비고</th></tr></thead><tbody><tr><td><code>result</code></td><td>string 또는 object</td><td>결과. object는 <code>capabilities</code>뿐</td></tr><tr><td><code>value</code></td><td>string</td><td><code>js_cmd</code>의 payload. 대부분 메서드에서는 빈 문자열</td></tr><tr><td><code>error</code></td><td>string</td><td>항상 <code>&quot;none&quot;</code> — 오류는 <code>result</code>로 전달된다</td></tr><tr><td><code>id</code></td><td>int</td><td>요청 id</td></tr></tbody></table></div>
+<p>JSON-RPC error 객체는 없다. 모르는 메서드는 실패가 아니라 <code>result: &quot;unknown&quot;</code>으로 응답한다. 구형 클라이언트 호환을 위해서다.</p>
+<h3 id="메서드">메서드</h3>
+<div class="table-wrap"><table><thead><tr><th>메서드</th><th><code>params</code></th><th><code>result</code></th><th><code>value</code></th></tr></thead><tbody><tr><td><code>capabilities</code></td><td><code>&quot;&quot;</code></td><td>객체, 아래 참고</td><td>—</td></tr><tr><td><code>js_cmd</code></td><td>PowerScript 소스</td><td><code>&quot;cmd_run&quot;</code> 또는 <code>&quot;error&quot;</code></td><td>스크립트 결과, 또는 <code>&quot;busy&quot;</code> / 오류 문자열</td></tr><tr><td><code>cancel</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;cancelling&quot;</code>, <code>&quot;not_running&quot;</code>, <code>&quot;error&quot;</code></td><td>—</td></tr><tr><td><code>js_run</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;true&quot;</code> / <code>&quot;false&quot;</code> — 스크립트 실행 중 여부</td><td>—</td></tr><tr><td><code>js_connect</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;connected&quot;</code></td><td>—</td></tr><tr><td><code>pos_query</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;x,y,z&quot;</code></td><td>—</td></tr><tr><td><code>geometry_query</code></td><td><code>&quot;&quot;</code></td><td>CSV 7개 필드, 아래 참고</td><td>—</td></tr><tr><td><code>scan_query</code></td><td><code>&quot;&quot;</code></td><td><code>&quot;true&quot;</code> / <code>&quot;false&quot;</code> — 이미지 스캔 중 여부</td><td>—</td></tr><tr><td><code>stream_trace</code></td><td>소스 토큰</td><td><code>&quot;streaming&quot;</code> 또는 <code>&quot;stopped&quot;</code></td><td>—</td></tr></tbody></table></div>
+<p><code>geometry_query</code>는 <code>pixelRows,pixelCols,width,height,offsetX,offsetY,rotation</code>을 돌려준다.</p>
+<h3 id="capabilities">capabilities</h3>
+<p>핸드셰이크. 가장 먼저 호출하고, 시행착오로 탐색하는 대신 그 결과로 분기한다.</p>
+<pre><code class="lang-json">{
+  &quot;protocol&quot;: &quot;smartremote/1.1&quot;,
+  &quot;product&quot;: &quot;FX40&quot;,
+  &quot;methods&quot;: [&quot;cancel&quot;, &quot;capabilities&quot;, &quot;geometry_query&quot;, &quot;js_cmd&quot;,
+              &quot;js_connect&quot;, &quot;js_run&quot;, &quot;pos_query&quot;, &quot;scan_query&quot;, &quot;stream_trace&quot;],
+  &quot;monitor&quot;: &quot;tcp://127.0.0.1:5582&quot;,
+  &quot;bulk&quot;: &quot;tcp://127.0.0.1:5583&quot;,
+  &quot;sources&quot;: [&quot;line&quot;, &quot;image&quot;, &quot;auto&quot;],
+  &quot;bulkFormats&quot;: [&quot;json&quot;]
+}</code></pre>
+<p><code>sources</code>와 <code>bulkFormats</code>는 신형 서버에만 있는 <strong>추가(additive)</strong> 필드다. 없다는 것은 소스 선택 이전 서버라는 뜻이지, bulk 채널이 없다는 뜻이 아니다.</p>
+<p><code>result</code>가 객체가 아니면 상대는 V2 서버가 아니다. 대개 SmartScan이 같은 포트에서 레거시 v1 엔드포인트로 돌고 있는 경우다.</p>
+<h3 id="js_cmd와-지연-응답">js_cmd와 지연 응답</h3>
+<p><code>js_cmd</code>는 범용 제어 경로다. PowerScript 문자열을 장비의 스크립트 엔진에서 실행한다.</p>
+<ol><li>클라이언트가 <code>js_cmd</code>를 보낸다.</li><li>서버가 스크립트를 시작하고 <strong>아직 아무것도 응답하지 않는다.</strong></li><li>monitor에 <code>started</code>가 발행된다.</li><li>스크립트의 <code>print</code>마다 <code>progress</code>가 발행된다.</li><li>스크립트가 끝나면 서버가 cmd 응답을 보내고, <code>finished</code>를 발행하고, bulk로 <code>result</code> 프레임을 밀어 넣는다.</li></ol>
+<p>즉 cmd 응답은 스크립트가 실제로 완료된 시점에 온다. 고정된 짧은 값이 아니라 작업 길이에 맞는 클라이언트 타임아웃을 설정할 것. 서버가 <code>ROUTER</code>이므로 스크립트가 도는 동안에도 다른 요청(<code>cancel</code>, 쿼리들)은 계속 처리된다.</p>
+<p>동시성: <strong>한 번에 하나의 스크립트만.</strong> 실행 중에 두 번째 <code>js_cmd</code>가 오면 <code>result: &quot;error&quot;</code>, <code>value: &quot;busy&quot;</code>로 응답한다. 큐도 세션 개념도 없다 — 어떤 클라이언트든 다른 클라이언트의 스크립트를 취소할 수 있다.</p>
+<h3 id="stream_trace-토큰">stream_trace 토큰</h3>
+<p><code>params</code>가 소스를 고른다. 대소문자는 무시된다.</p>
+<div class="table-wrap"><table><thead><tr><th>토큰</th><th>효과</th></tr></thead><tbody><tr><td><code>on</code>, <code>true</code>, <code>1</code>, <code>line</code>, <code>linescan</code></td><td>활성화, 라인 스캔 저장소를 읽음</td></tr><tr><td><code>image</code>, <code>imagescan</code>, <code>scan</code></td><td>활성화, 이미지 스캔 저장소를 읽음</td></tr><tr><td><code>auto</code></td><td>활성화, 실행 중인 스캔 모드를 따라감</td></tr><tr><td>그 외 (예: <code>off</code>)</td><td>비활성화</td></tr></tbody></table></div>
+<p>활성화되면 <code>&quot;streaming&quot;</code>, 아니면 <code>&quot;stopped&quot;</code>를 응답한다. <code>image</code>와 <code>auto</code>는 <code>sources</code>를 광고하는 서버가 필요하다. 구형 서버는 이 토큰을 &quot;그 외&quot;로 처리해 <code>&quot;stopped&quot;</code>를 돌려주므로, 클라이언트는 그것으로 구형/신형을 구분한다.</p>
+<p>활성화 요청을 보내기 <strong>전에</strong> PULL 소켓을 먼저 연다. ZeroMQ <code>PUSH</code>는 연결된 피어가 없으면 메시지를 버리므로 그 사이에 생성된 프레임은 사라진다.</p>
+<h2 id="3-monitor-채널">3. monitor 채널</h2>
+<p><code>PUB</code>/<code>SUB</code>, 메시지당 두 프레임: <code>[topic, body]</code>. 전부 받으려면 <code>&quot;&quot;</code>를 구독한다.</p>
+<div class="table-wrap"><table><thead><tr><th>토픽</th><th>본문</th></tr></thead><tbody><tr><td><code>started</code></td><td><code>{&quot;event&quot;: &quot;started&quot;, &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 7}</code></td></tr><tr><td><code>progress</code></td><td><code>{&quot;event&quot;: &quot;progress&quot;, &quot;id&quot;: 7, &quot;lines&quot;: [&quot;...&quot;]}</code></td></tr><tr><td><code>finished</code></td><td>아래 참고</td></tr></tbody></table></div>
+<pre><code class="lang-json">{&quot;event&quot;: &quot;finished&quot;, &quot;id&quot;: 7, &quot;ok&quot;: true, &quot;state&quot;: &quot;done&quot;,
+ &quot;result&quot;: &quot;1.5&quot;, &quot;elapsed_ms&quot;: 412, &quot;error&quot;: null}</code></pre>
+<p><code>state</code>는 <code>done</code>, <code>error</code>, <code>aborted</code> 중 하나다. 실패 시 <code>error</code>는 <code>{&quot;code&quot;: -1, &quot;message&quot;: &quot;script error&quot;}</code>, 취소 시 <code>{&quot;code&quot;: -2, &quot;message&quot;: &quot;aborted&quot;}</code>. <code>id</code>로 상관관계를 잡으며, 이는 원래 <code>js_cmd</code> 요청의 id다.</p>
+<p><code>PUB</code>는 구독자가 붙기 전에 발행된 메시지를 버린다. 관찰하려는 요청을 보내기 전에 구독하고, 구독이 전파될 시간을 준다.</p>
+<h2 id="4-bulk-채널">4. bulk 채널</h2>
+<p><code>PUSH</code>/<code>PULL</code>, 메시지당 세 프레임:</p>
+<pre><code>[ stream_id ] [ header ] [ payload ]</code></pre>
+<div class="table-wrap"><table><thead><tr><th>프레임</th><th>내용</th></tr></thead><tbody><tr><td><code>stream_id</code></td><td>trace는 <code>&quot;trace-&lt;n&gt;&quot;</code>, 스크립트 결과는 <code>&quot;result&quot;</code></td></tr><tr><td><code>header</code></td><td><code>{&quot;seq&quot;: 0, &quot;last&quot;: false, &quot;fmt&quot;: &quot;json&quot;}</code></td></tr><tr><td><code>payload</code></td><td><code>fmt</code>에 따른 JSON</td></tr></tbody></table></div>
+<p><code>fmt</code>는 현재 <code>&quot;json&quot;</code>이고, 서버가 만들 수 있는 형식은 <code>capabilities</code>의 <code>bulkFormats</code>에 나온다. 두 생산자가 이 채널을 공유하므로 <strong><code>stream_id</code>로 분기할 것.</strong></p>
+<h3 id="trace-payload">trace payload</h3>
+<p>스캔 라인당 한 프레임:</p>
+<pre><code class="lang-json">{
+  &quot;line&quot;: 12,
+  &quot;sweep&quot;: {&quot;min&quot;: 0.0, &quot;max&quot;: 10.0, &quot;unit&quot;: &quot;um&quot;},
+  &quot;channels&quot;: [
+    {&quot;ch&quot;: 0, &quot;unit&quot;: &quot;nm&quot;,
+     &quot;fwd&quot;: {&quot;range&quot;: {&quot;min&quot;: -3.1, &quot;max&quot;: 4.2}, &quot;numbers&quot;: [ ... ]},
+     &quot;bwd&quot;: {&quot;range&quot;: {&quot;min&quot;: -3.0, &quot;max&quot;: 4.1}, &quot;numbers&quot;: [ ... ]}}
+  ]
+}</code></pre>
+<p><code>numbers</code>는 라인 전체에 대해 픽셀당 값 하나씩 담는다. 취득되지 않은 방향은 <code>numbers</code>가 빈 배열로 온다.</p>
+<h3 id="세션과-스트림-종료">세션과 스트림 종료</h3>
+<ul><li><code>stream_id</code>는 <code>trace-&lt;session&gt;</code>이고, 새 스캔 세션이 시작되면 카운터가 올라간다. <strong><code>stream_id</code>가 바뀌면 새 스캔이라는 뜻</strong>이다. 완료 이벤트가 없는 순수 라인 스캔에서는 이것이 유일한 신호다.</li><li>이미지 스캔이 끝나면 센티널이 나간다: <code>last: true</code>에 payload는 비어 있다 (채널 없음). 데이터로 취급하지 않는다.</li></ul>
+<h3 id="스크립트-결과-프레임">스크립트 결과 프레임</h3>
+<p>완료된 <code>js_cmd</code>마다 bulk로 프레임이 하나 더 나간다:</p>
+<pre><code>stream_id &quot;result&quot;, header {&quot;seq&quot;: 0, &quot;last&quot;: true, &quot;fmt&quot;: &quot;json&quot;}
+payload   {&quot;event&quot;: &quot;result&quot;, &quot;id&quot;: 7, &quot;ok&quot;: true, &quot;state&quot;: &quot;done&quot;,
+           &quot;result&quot;: &quot;1.5&quot;, &quot;elapsed_ms&quot;: 412}</code></pre>
+<p>monitor의 <code>finished</code>와 같은 값을 담으므로, bulk만 읽는 클라이언트도 이벤트 스트림을 구독하지 않고 결과를 받을 수 있다. <code>last: true</code>에 주의할 것 — <code>stream_id</code>를 확인하지 않고 <code>last</code>로 읽기 루프를 끝내는 클라이언트는 아무 스크립트가 끝날 때마다 일찍 멈춘다.</p>
+<h3 id="유실-정책">유실 정책</h3>
+<p>bulk는 느린 소비자가 장비를 멈춰 세우지 못하도록 <strong>의도적으로 lossy</strong>하다:</p>
+<ul><li>소비자가 뒤처지면 큐에 쌓인 <em>가장 오래된</em> 프레임부터 버린다.</li><li>소비자가 연결되어 있지 않으면 프레임을 즉시 버린다.</li></ul>
+<p>유실은 <strong>와이어로 알려주지 않는다.</strong> 클라이언트는 <code>header.seq</code>의 공백으로 감지하고, 소비자를 충분히 빠르게 유지한다(전용 스레드에서 읽고 분석은 다른 곳에서).</p>
+<h2 id="5-버전과-호환성">5. 버전과 호환성</h2>
+<p>버전은 <code>capabilities.protocol</code>에 실린다. 작성 시점 기준 <code>smartremote/1.1</code>. 서버가 지키는 호환 규칙:</p>
+<ul><li>기존 응답을 바꾸는 대신 새 필드를 추가한다(<code>sources</code>, <code>bulkFormats</code>가 그렇게 들어왔다);</li><li>모르는 메서드는 오류 대신 <code>result: &quot;unknown&quot;</code>으로 응답한다;</li><li>모르는 <code>stream_trace</code> 토큰은 &quot;비활성화&quot;로 떨어진다.</li></ul>
+<p>따라서 <code>capabilities</code>로 협상하고 모르는 필드를 허용하는 클라이언트를 작성하면 서버 업데이트에도 살아남는다. 기능 판별에 <code>protocol</code> 문자열을 파싱하지 말고 <code>methods</code>와 <code>sources</code>를 확인할 것.</p>
+<h2 id="6-최소-클라이언트-언어-무관">6. 최소 클라이언트 (언어 무관)</h2>
+<p>ZeroMQ 바인딩만으로 전체 교환을 수행하는 예:</p>
+<pre><code class="lang-python">import json, zmq
+
+ctx = zmq.Context()
+cmd = ctx.socket(zmq.REQ)
+cmd.connect(&quot;tcp://127.0.0.1:5581&quot;)
+
+def call(method, params=&quot;&quot;, req_id=[0]):
+    req_id[0] += 1
+    cmd.send_string(json.dumps({&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;method&quot;: method,
+                                &quot;id&quot;: req_id[0], &quot;params&quot;: params}))
+    return json.loads(cmd.recv().decode(&quot;latin-1&quot;))
+
+caps = call(&quot;capabilities&quot;)[&quot;result&quot;]
+print(caps[&quot;product&quot;], caps[&quot;protocol&quot;])
+
+print(call(&quot;pos_query&quot;)[&quot;result&quot;])                    # &#x27;x,y,z&#x27;
+print(call(&quot;js_cmd&quot;, &quot;String(spm.scan.rate)&quot;)[&quot;value&quot;])</code></pre>
+<p>trace 스트리밍 절차:</p>
+<ol><li>광고된 <code>bulk</code> 엔드포인트에 <code>PULL</code> 소켓을 연결한다;</li><li>소스 토큰으로 <code>stream_trace</code>를 보내고 <code>result == &quot;streaming&quot;</code>을 확인한다;</li><li>3프레임 메시지를 읽어 Latin-1로 디코딩하고, <code>stream_id == &quot;result&quot;</code>는 무시한다;</li><li>trace의 <code>last: true</code> 센티널이나 <code>stream_id</code> 변경에서 멈춘다;</li><li>끝나면 <code>stream_trace</code>에 <code>off</code>를 보낸다.</li></ol>
+<h2 id="7-보안">7. 보안</h2>
+<p>이 프로토콜에는 <strong>인증·인가·암호화가 없다.</strong> <code>js_cmd</code>는 임의의 PowerScript를 실행하며, 그것으로 스테이지를 움직이고 스캐너를 구동할 수 있다. cmd 소켓을 열 수 있는 쪽은 장비를 완전히 제어한다. 포트를 localhost에 두고 원격 접근은 SSH 터널로 처리한다 — <a href="server-setup.html">서버 설정 가이드</a> 참고.</p>
+</main>
+</body>
+</html>

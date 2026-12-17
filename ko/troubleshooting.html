@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트러블슈팅</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">개요</a><a href="installation.html">설치</a><a href="server-setup.html">서버 설정</a><a href="api-guide.html">API</a><a href="examples.html">예제</a><a href="protocol.html">프로토콜</a><a href="troubleshooting.html" class="here">트러블슈팅</a><a href="compatibility.html">호환성</a><a href="CHANGELOG.html">변경 이력</a><a href="../powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="../troubleshooting.html">English</a></nav>
+<main>
+<h1 id="트러블슈팅">트러블슈팅</h1>
+<p>증상, 원인, 해결. 자주 나오는 순서로 정리했다.</p>
+<p>(<a href="../troubleshooting.html">English</a>)</p>
+<h2 id="빠른-분류">빠른 분류</h2>
+<p>아래를 순서대로 해 보면 몇 분 안에 클라이언트 문제인지 서버 문제인지 갈린다.</p>
+<pre><code class="lang-bat">set PY=C:\smartremote-venv\Scripts\python.exe
+
+rem 1. 지금 이 인터프리터가 SDK를 import할 수 있는가?
+%PY% -c &quot;import smartremote; print(smartremote.__version__)&quot;
+
+rem 2. 서버 없이도 동작하는가?
+%PY% examples\status.py --mock
+
+rem 3. 서버가 listening 중인가?
+netstat -ano | findstr &quot;5581 5582 5583&quot;
+
+rem 4. 실장비가 응답하는가?
+%PY% examples\status.py --host 127.0.0.1</code></pre>
+<ul><li>1 실패: 설치 또는 인터프리터 문제.</li><li>2 실패: SDK 설치가 깨졌다.</li><li>3에서 포트가 셋보다 적음: 서버가 꺼져 있거나 v1로 돌고 있다.</li><li>4만 실패: 연결·호스트 또는 서버 설정 문제.</li></ul>
+<hr>
+<h2 id="설치와-import">설치와 import</h2>
+<h3 id="modulenotfounderror-no-module-named-smartremote"><code>ModuleNotFoundError: No module named &#x27;smartremote&#x27;</code></h3>
+<p>스크립트를 실행한 인터프리터가 패키지를 설치한 인터프리터가 아니다. 가장 흔한 원인이다 — SmartScan이 있는 PC에는 <code>PATH</code> 앞쪽에 구버전 Python이 있는 경우가 많다.</p>
+<pre><code class="lang-bat">%PY% -m pip show smartremote      rem Location이 venv 안이어야 한다
+%PY% -c &quot;import sys; print(sys.executable)&quot;</code></pre>
+<p><code>activate</code>나 맨 <code>python</code>에 의존하지 말고 가상환경의 <code>python.exe</code>를 전체 경로로 호출한다.</p>
+<h3 id="modulenotfounderror-no-module-named-zmq"><code>ModuleNotFoundError: No module named &#x27;zmq&#x27;</code></h3>
+<p><code>pyzmq</code>가 없다. 버전 제약이 지켜지도록 <code>pyzmq</code>를 직접 설치하지 말고 패키지를 재설치한다:</p>
+<pre><code class="lang-bat">%PY% -m pip install --force-reinstall dist\smartremote-0.1.0-py3-none-any.whl</code></pre>
+<h3 id="modulenotfounderror-no-module-named-pyside6-gui_qtpy"><code>ModuleNotFoundError: No module named &#x27;PySide6&#x27;</code> (gui_qt.py)</h3>
+<p>GUI extra를 설치한다:</p>
+<pre><code class="lang-bat">%PY% -m pip install &quot;dist\smartremote-0.1.0-py3-none-any.whl[gui]&quot;</code></pre>
+<h3 id="import-시-syntaxerror">import 시 <code>SyntaxError</code></h3>
+<p>인터프리터가 3.8보다 낮다. <code>%PY% --version</code>으로 확인하고 더 높은 버전으로 venv를 만든다.</p>
+<hr>
+<h2 id="연결">연결</h2>
+<h3 id="unsupportedfeature-endpoint-is-not-a-smartremote-v2-server"><code>UnsupportedFeature: endpoint is not a SmartRemote V2 server</code></h3>
+<p>5581 포트에서 무언가 응답했지만 V2 서버가 아니다. 거의 항상 <code>smartRemoteV2.support</code>가 <code>true</code>가 아니어서 SmartScan이 그 포트에 레거시 v1 엔드포인트를 올린 경우다.</p>
+<p>해결: 키를 설정하고 <strong>SmartScan을 재시작</strong>한다. 초기화 중 한 번만 읽히므로, 실행 중인 인스턴스 밑에서 DB만 바꿔서는 아무 일도 일어나지 않는다. 전체 절차는 <a href="server-setup.html">서버 설정 가이드</a>.</p>
+<p>로그의 <code>smartremote v2 initialized</code> 줄과 <code>netstat</code>의 세 포트로 확인한다.</p>
+<h3 id="smartremotetimeout-capabilities-got-no-reply-within-5000-ms"><code>SmartRemoteTimeout: &#x27;capabilities&#x27; got no reply within 5000 ms</code></h3>
+<p>아무도 응답하지 않았다. 가능성 순서대로:</p>
+<div class="table-wrap"><table><thead><tr><th>확인</th><th>방법</th></tr></thead><tbody><tr><td>SmartScan이 실행 중인가?</td><td>프로세스 확인</td></tr><tr><td>포트가 bind됐는가?</td><td><code>netstat -ano | findstr &quot;5581&quot;</code></td></tr><tr><td>호스트가 맞는가?</td><td>장비 PC에서는 <code>127.0.0.1</code></td></tr><tr><td>터널이 살아 있는가?</td><td>원격 클라이언트는 SSH 포워딩 필요</td></tr><tr><td>방화벽?</td><td>로컬 규칙이 포워딩된 포트를 막을 수 있다</td></tr><tr><td>서버가 엉켰는가?</td><td>SmartScan 재시작</td></tr></tbody></table></div>
+<h3 id="다른-pc의-클라이언트가-아예-연결되지-않음">다른 PC의 클라이언트가 아예 연결되지 않음</h3>
+<p>서버는 <code>127.0.0.1</code>에만 bind하고 이는 설정으로 바꿀 수 없다. 세 포트를 SSH로 포워딩하고 클라이언트 쪽에서 <code>127.0.0.1</code>로 연결한다 — <a href="server-setup.html#5-원격-접근">원격 접근</a> 참고.</p>
+<h3 id="mock-기동-시-zmqerrorzmqerror-address-already-in-use">mock 기동 시 <code>zmq.error.ZMQError: Address already in use</code></h3>
+<p>5581-5583을 이미 누가 잡고 있다. 실제 SmartScan이거나, 이전 세션에서 남은 mock이다. 정지시키거나 다른 포트를 준다:</p>
+<pre><code class="lang-bat">%PY% -m smartremote.mock --cmd-port 45581 --monitor-port 45582 --bulk-port 45583</code></pre>
+<hr>
+<h2 id="스크립트-실행">스크립트 실행</h2>
+<h3 id="busyerror-another-powerscript-is-already-running"><code>BusyError: another PowerScript is already running</code></h3>
+<p>서버 전체에서 한 번에 하나의 스크립트만 돈다. 다른 클라이언트나 SmartScan 자체의 스크립트 창이 하나를 돌리고 있다.</p>
+<pre><code class="lang-python">smr.is_running()     # True면 확인된 것
+smr.cancel()         # 내가 취소해도 되는 것이면 중단</code></pre>
+<p>클라이언트가 스크립트 실행 중에 비정상 종료됐다면, busy 상태는 다음 요청에서 스스로 풀린다.</p>
+<h3 id="run이-빈-문자열을-반환"><code>run()</code>이 빈 문자열을 반환</h3>
+<p>응답에는 스크립트의 <em>결과 값</em>이 실린다. 대입만 하는 스크립트에는 결과가 없다. 원하는 값으로 끝낼 것:</p>
+<pre><code class="lang-python">smr.run(&quot;spm.scan.rate = 1.5&quot;)          # 쓸모 있는 값이 없음
+smr.run(&quot;spm.scan.rate = 1.5; &#x27;ok&#x27;&quot;)    # &#x27;ok&#x27;
+smr.run(&quot;String(spm.scan.rate)&quot;)        # &#x27;1.5&#x27;</code></pre>
+<h3 id="긴-스크립트에서-smartremotetimeout">긴 스크립트에서 <code>SmartRemoteTimeout</code></h3>
+<p><code>run()</code>은 <code>script_timeout</code>(기본 60초)을 쓴다. 호출별 또는 클라이언트별로 늘린다:</p>
+<pre><code class="lang-python">smr.run(&quot;longRunningThing()&quot;, timeout=600.0)
+SmartRemote(&quot;127.0.0.1&quot;, script_timeout=600.0)</code></pre>
+<p>타임아웃은 &quot;아무 일도 없었다&quot;는 보장이 아니다 — 스크립트가 장비에서 계속 돌고 있을 수 있다. 재시도 전에 <code>is_running()</code>을 확인할 것.</p>
+<h3 id="재시도-후에도-cancel_scan이-busyerror">재시도 후에도 <code>cancel_scan()</code>이 <code>BusyError</code></h3>
+<p>스캔 정지에는 시간이 걸릴 수 있고, 앞선 스크립트가 아직 실행 중일 수 있다. 여유를 더 준다:</p>
+<pre><code class="lang-python">smr.cancel_scan(timeout=60.0, retries=10)</code></pre>
+<hr>
+<h2 id="trace-스트리밍">Trace 스트리밍</h2>
+<h3 id="unsupportedfeature-stream_tracesourceimage-returned-stopped"><code>UnsupportedFeature: stream_trace(source=&#x27;image&#x27;...) returned &#x27;stopped&#x27;</code></h3>
+<p>소스 선택 기능이 없는 이전 버전 SmartScan이라 라인 스캔 소스만 지원한다.</p>
+<pre><code class="lang-python">if smr.capabilities.sources is None:
+    stream = smr.trace_stream(source=&quot;line&quot;)     # 범용 소스</code></pre>
+<p><code>capabilities</code>의 <code>sources</code>가 있으면 그것이 기준이다. <code>status.py</code>가 출력해 준다.</p>
+<h3 id="스트림에서-아무것도-나오지-않음">스트림에서 아무것도 나오지 않음</h3>
+<p>trace 프레임은 스캔이 만들어 내는 동안에만 존재한다. 스트림이 스캔을 시작해 주지 않는다.</p>
+<ol><li>스캔이 돌고 있는가? <code>smr.is_scanning()</code> 또는 SmartScan 화면으로 확인.</li><li>소스가 스캔 종류와 맞는가? <code>source=&quot;auto&quot;</code>면 이 문제가 없다.</li><li>스캔이 끝나기 전에 스트림을 열었는가?</li></ol>
+<p>무인 스크립트에서는 항상 <code>idle_timeout</code>을 줘서 블로킹 대신 루프가 끝나게 한다:</p>
+<pre><code class="lang-python">with smr.trace_stream(source=&quot;auto&quot;, idle_timeout=5.0) as stream:
+    ...</code></pre>
+<h3 id="한두-라인-만에-스트림이-끝남">한두 라인 만에 스트림이 끝남</h3>
+<p>완료된 PowerScript가 같은 bulk 채널로 단발성 <code>result</code> 프레임을 밀어 넣는데 <code>last=True</code>가 붙어 있어, 기본값 <code>stop_on_last=True</code>에서 반복이 끝난다. 스트림을 연 채로 <code>run()</code>(그리고 <code>start_image_scan()</code>, <code>cancel_scan()</code> 포함)을 호출한다면:</p>
+<pre><code class="lang-python">with smr.trace_stream(source=&quot;auto&quot;, stop_on_last=False) as stream:
+    for line in stream:
+        if not line.stream_id.startswith(&quot;trace-&quot;):
+            continue                       # trace가 아니라 스크립트 결과
+        if line.last:
+            break                          # 진짜 스캔 종료 센티널</code></pre>
+<h3 id="lineseq에-공백이-생김"><code>line.seq</code>에 공백이 생김</h3>
+<p>라인이 누락됐다. 느린 클라이언트가 장비를 멈춰 세우지 않도록, 클라이언트가 따라가지 못하면 서버는 알림 없이 trace 라인을 버린다.</p>
+<p>서버가 아니라 소비자를 고친다: 전용 루프에서 프레임만 읽고 분석·플롯·파일 쓰기는 그 경로 밖으로 뺀다.</p>
+<h3 id="python이-아닌-클라이언트에서-단위-심볼이-깨짐">Python이 아닌 클라이언트에서 단위 심볼이 깨짐</h3>
+<p>trace와 이벤트 데이터는 Latin-1 인코딩이다. UTF-8로 디코딩하면 <code>µm</code>, <code>Å</code>가 깨진다. Python SDK는 이미 올바르게 처리한다.</p>
+<hr>
+<h2 id="이벤트">이벤트</h2>
+<h3 id="events에서-아무것도-나오지-않음"><code>events()</code>에서 아무것도 나오지 않음</h3>
+<p>구독하기 전에 발행된 이벤트는 전달되지 않는다. 관찰하려는 작업을 걸기 <em>전에</em> 이벤트 컨텍스트에 진입한다:</p>
+<pre><code class="lang-python">with smr.events() as evs:        # 먼저 구독
+    smr.run(&quot;1 + 1&quot;)             # 그 다음 실행
+    for ev in evs.drain():
+        ...</code></pre>
+<p><code>EventStream</code> 반복은 닫힐 때까지 블로킹한다. 논블로킹 스냅샷은 <code>drain()</code>, 하나만 받으려면 <code>read(timeout=...)</code>.</p>
+<hr>
+<h2 id="애플리케이션">애플리케이션</h2>
+<h3 id="연결이나-스캔에서-gui가-멈춤">연결이나 스캔에서 GUI가 멈춤</h3>
+<p>SDK 호출은 블로킹이다. 워커 스레드에서 실행하고 결과만 UI 스레드로 넘긴다. 두 GUI 예제가 그 패턴을 보여주고, <code>gui_qt.py</code>에는 공유 cmd 소켓을 직렬화하는 락도 있다.</p>
+<h3 id="여러-스레드에서-호출할-때-이상하게-실패함">여러 스레드에서 호출할 때 이상하게 실패함</h3>
+<p><code>SmartRemote</code> 인스턴스는 cmd 소켓 하나를 소유하며 스레드 안전하지 않다. 스레드마다 클라이언트를 따로 두거나, 모든 호출을 단일 락으로 감싼다. 스트림은 별개라 자기 스레드에서 읽어도 안전하다.</p>
+<hr>
+<h2 id="문제-보고-시">문제 보고 시</h2>
+<p>다음을 함께 첨부한다:</p>
+<pre><code class="lang-bat">%PY% --version
+%PY% -m pip show smartremote
+%PY% examples\status.py --host 127.0.0.1
+netstat -ano | findstr &quot;5581 5582 5583&quot;</code></pre>
+<p>여기에 전체 traceback과, 실패 전후의 SmartScan 로그를 더한다.</p>
+<p><code>examples\status.py --mock</code>이 되는지 여부도 반드시 적을 것. 그 한 줄로 클라이언트 문제와 서버 문제가 갈린다.</p>
+<hr>
+<h2 id="다음">다음</h2>
+<ul><li><a href="server-setup.html">서버 설정 가이드</a> — 서버 활성화와 검증</li><li><a href="api-guide.html">API 가이드</a> — 각 호출의 의도된 동작</li><li><a href="protocol.html">프로토콜 레퍼런스</a> — 와이어에서 기대할 것</li></ul>
+</main>
+</body>
+</html>

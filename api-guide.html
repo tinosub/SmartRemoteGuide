@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Guide</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1b1f23; --muted: #57606a; --line: #d8dee4;
+  --accent: #0b5cad; --code-bg: #f4f6f8; --quote-bg: #fff8e6;
+  --quote-line: #d9a441; --head-bg: #f7f9fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #dbe1e8; --muted: #9aa5b1; --line: #2c333b;
+    --accent: #6cb6ff; --code-bg: #1c2229; --quote-bg: #241f14;
+    --quote-line: #9c7b2e; --head-bg: #1a1f25;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+               Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.7;
+}
+nav.top {
+  position: sticky; top: 0; z-index: 10; background: var(--head-bg);
+  border-bottom: 1px solid var(--line); padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+nav.top .site { font-weight: 700; margin-right: 8px; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.top a:hover { color: var(--accent); }
+nav.top a.here { color: var(--fg); font-weight: 600; }
+nav.top .spacer { flex: 1 1 auto; }
+nav.top a.lang {
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 8px 24px 80px; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.8em 0 .6em; }
+h1 { font-size: 1.9em; margin-top: .8em; }
+h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--muted); }
+a { color: var(--accent); }
+p, ul, ol { margin: .8em 0; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+code {
+  font-family: Consolas, "SF Mono", Menlo, monospace; font-size: .88em;
+  background: var(--code-bg); border-radius: 4px; padding: .12em .35em;
+}
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: .85em; }
+blockquote {
+  margin: 1.2em 0; padding: .6em 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--quote-line); border-radius: 0 4px 4px 0;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left;
+         vertical-align: top; }
+th { background: var(--head-bg); font-weight: 600; }
+footer { color: var(--muted); font-size: .85em; border-top: 1px solid var(--line);
+         margin-top: 3em; padding-top: 1em; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding: 8px 14px 60px; }
+  nav.top { padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+<nav class="top"><span class="site">smartremote SDK</span><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="server-setup.html">Server Setup</a><a href="api-guide.html" class="here">API Guide</a><a href="examples.html">Examples</a><a href="protocol.html">Protocol</a><a href="troubleshooting.html">Troubleshooting</a><a href="compatibility.html">Compatibility</a><a href="CHANGELOG.html">Changelog</a><a href="powerscript/index.html">PowerScript</a><span class="spacer"></span><a class="lang" href="ko/api-guide.html">한국어</a></nav>
+<main>
+<h1 id="api-guide">API Guide</h1>
+<p>How to drive smartscan from Python with the <code>smartremote</code> SDK. It assumes the package is installed (<a href="installation.html">Installation</a>) and the server is enabled (<a href="server-setup.html">Server Setup</a>).</p>
+<p>The SDK is <strong>synchronous and blocking</strong>. Every call returns when the instrument has answered; streams run on background threads and hand you objects through an iterator.</p>
+<hr>
+<h2 id="1-connect">1. Connect</h2>
+<pre><code class="lang-python">from smartremote import SmartRemote
+
+with SmartRemote(&quot;127.0.0.1&quot;) as smr:
+    print(smr.capabilities.product)     # &#x27;FX40&#x27;</code></pre>
+<p>Entering the context performs the <code>capabilities</code> handshake and caches the result. Without a context manager:</p>
+<pre><code class="lang-python">smr = SmartRemote(&quot;127.0.0.1&quot;).connect()
+try:
+    ...
+finally:
+    smr.close()</code></pre>
+<h3 id="constructor">Constructor</h3>
+<pre><code class="lang-python">SmartRemote(host=&quot;127.0.0.1&quot;,
+            cmd_port=5581, monitor_port=5582, bulk_port=5583,
+            timeout=8.0,          # seconds, default per-request timeout
+            script_timeout=60.0,  # seconds, default timeout for run()
+            ctx=None)             # an existing zmq.Context, if you have one</code></pre>
+<p><code>timeout</code> covers ordinary requests. <code>script_timeout</code> covers <code>run()</code>, because a PowerScript can legitimately take minutes.</p>
+<h3 id="capability-negotiation">Capability negotiation</h3>
+<pre><code class="lang-python">caps = smr.capabilities            # cached; refresh_capabilities() re-reads
+caps.product                       # &#x27;FX40&#x27;
+caps.protocol                      # &#x27;smartremote/1.1&#x27;
+caps.methods                       # [&#x27;cancel&#x27;, &#x27;capabilities&#x27;, ...]
+caps.sources                       # [&#x27;line&#x27;, &#x27;image&#x27;, &#x27;auto&#x27;] or None
+caps.raw                           # the untouched reply dict
+
+smr.supports(&quot;stream_trace&quot;)       # method available?
+smr.supports_source(&quot;image&quot;)       # trace source available?</code></pre>
+<p><code>sources</code> is advertised only by newer servers. When it is <code>None</code>, <code>supports_source()</code> can only vouch for <code>&quot;line&quot;</code>; see <a href="#5-trace-streaming">Trace streaming</a>.</p>
+<h2 id="2-run-powerscript">2. Run PowerScript</h2>
+<p><code>run()</code> is the general-purpose control path: it executes a PowerScript string in the instrument&#x27;s script engine and returns the script&#x27;s result value as a string.</p>
+<pre><code class="lang-python">smr.run(&quot;spm.scan.rate = 1.5; &#x27;ok&#x27;&quot;)
+value = smr.run(&quot;String(spm.scan.rate)&quot;)     # &#x27;1.5&#x27;</code></pre>
+<ul><li>It <strong>blocks</strong> until the script completes — the reply is sent when the script really finishes, not after a fixed delay.</li><li>Only <strong>one script runs at a time</strong>. A second concurrent <code>run()</code> raises <code>BusyError</code>.</li><li>A script that fails raises <code>ScriptError</code>.</li></ul>
+<pre><code class="lang-python">from smartremote import ScriptError, BusyError
+
+try:
+    smr.run(&quot;spm.scan.rate = 1.5; &#x27;ok&#x27;&quot;)
+except BusyError:
+    ...            # something else is running
+except ScriptError as e:
+    ...            # the script itself failed</code></pre>
+<p>Per-call timeout, and cancellation of a long script:</p>
+<pre><code class="lang-python">smr.run(&quot;longRunningThing()&quot;, timeout=300.0)
+
+smr.cancel()          # abort the running script
+smr.is_running()      # True while a script is in flight
+smr.connected()       # server reachable and answering</code></pre>
+<blockquote><p><strong>End a script with the value you want back.</strong> The reply carries the script&#x27;s result, so <code>&quot;spm.scan.rate = 1.5&quot;</code> alone returns nothing useful; append an <code>&#x27;ok&#x27;</code> or a <code>String(...)</code> expression.</p></blockquote>
+<h2 id="3-queries">3. Queries</h2>
+<p>Dedicated methods, cheaper and more precise than running a script:</p>
+<pre><code class="lang-python">pos = smr.position()        # Position(x=, y=, z=)
+geom = smr.geometry()       # Geometry(pixel_rows=, pixel_cols=, width=, ...)
+smr.is_scanning()           # True while an image scan is running</code></pre>
+<p><code>Geometry</code> fields: <code>pixel_rows</code>, <code>pixel_cols</code>, <code>width</code>, <code>height</code>, <code>offset_x</code>, <code>offset_y</code>, <code>rotation</code>.</p>
+<h2 id="4-scan-parameters-and-control">4. Scan parameters and control</h2>
+<pre><code class="lang-python">smr.set_rate(1.5)           # scan line rate, Hz
+smr.read_rate()             # -&gt; 1.5
+
+geom = smr.set_geometry(width=10, height=10, pixel_w=256, pixel_h=256)</code></pre>
+<p><code>set_geometry()</code> merges with the current geometry — the underlying <code>setScanGeometry()</code> needs the complete object, so anything you omit is filled in from the instrument&#x27;s current values, and offset/rotation are preserved. It returns the re-read geometry, so you see what was actually applied after any clamping.</p>
+<pre><code class="lang-python">smr.start_image_scan()      # returns immediately; does not wait for completion
+smr.start_line_scan()
+smr.cancel_scan()           # stop image or line scan</code></pre>
+<p><code>cancel_scan()</code> returns once the scan has fully stopped, which can take a while; tune the wait with <code>cancel_scan(timeout=30.0, retries=5)</code>.</p>
+<blockquote><p><strong>These calls move hardware.</strong> <code>start_*</code> drives the scanner and <code>set_geometry()</code> changes where it scans. Confirm the tip is engaged and the sample is as expected before triggering one from an automated script, and see <a href="#9-safety">Safety</a>.</p></blockquote>
+<h2 id="5-trace-streaming">5. Trace streaming</h2>
+<p>Live trace arrives on the bulk channel, one frame per scan line.</p>
+<pre><code class="lang-python">with smr.trace_stream(source=&quot;auto&quot;) as stream:
+    for line in stream:                       # TraceLine
+        print(line.seq, line.channels[0].forward.numbers[:5])
+        if line.last:
+            break</code></pre>
+<p>Entering the context enables streaming without losing the opening lines; leaving it turns streaming off again.</p>
+<h3 id="source-selection">Source selection</h3>
+<div class="table-wrap"><table><thead><tr><th><code>source</code></th><th>Use for</th></tr></thead><tbody><tr><td><code>&quot;line&quot;</code></td><td>line scans</td></tr><tr><td><code>&quot;image&quot;</code></td><td>image scans</td></tr><tr><td><code>&quot;auto&quot;</code></td><td>follows the running scan mode — <strong>recommended</strong></td></tr></tbody></table></div>
+<p><code>&quot;line&quot;</code> works against any V2 server. <code>&quot;image&quot;</code> and <code>&quot;auto&quot;</code> need a server that supports source selection; if the server rejects the token, <code>trace_stream()</code> raises <code>UnsupportedFeature</code>. Check first when the server advertises <code>sources</code>:</p>
+<pre><code class="lang-python">if smr.capabilities.sources is not None and not smr.supports_source(&quot;image&quot;):
+    ...</code></pre>
+<h3 id="options">Options</h3>
+<pre><code class="lang-python">smr.trace_stream(source=&quot;auto&quot;,
+                 stop_on_last=True,    # end iteration on the end-of-scan frame
+                 idle_timeout=5.0)     # end iteration after N idle seconds</code></pre>
+<p><code>idle_timeout</code> matters in scripts: without it, <code>for line in stream</code> blocks forever when no scan is producing data. <code>stream.read(timeout=...)</code> returns a single <code>TraceLine</code> or <code>None</code> instead of iterating.</p>
+<h3 id="traceline">TraceLine</h3>
+<pre><code class="lang-python">line.seq                 # frame sequence number
+line.last                # end-of-stream sentinel (empty channels)
+line.line                # line index within the scan
+line.stream_id           # &#x27;trace-&lt;session&gt;&#x27;; changes on a new scan session
+line.sweep_min           # sweep axis; also sweep_max, sweep_unit
+line.channels            # list[Channel]
+
+ch = line.channels[0]
+ch.ch, ch.unit           # channel number, unit symbol (&#x27;nm&#x27;, &#x27;V&#x27;, ...)
+ch.forward.numbers       # list[float] — forward direction
+ch.forward.range_min     # value range of that direction; also range_max
+ch.backward              # same, or None if the direction was not acquired</code></pre>
+<blockquote><p><strong>A completing <code>run()</code> also pushes a bulk frame.</strong> When any PowerScript finishes, the server emits a single-shot <code>result</code> frame on the same bulk channel, and it is marked <code>last=True</code>. With the default <code>stop_on_last=True</code> that ends your trace iteration early. If you call <code>run()</code> while a stream is open, pass <code>stop_on_last=False</code> and filter by stream id:</p>
+<pre><code class="lang-python">with smr.trace_stream(source=&quot;auto&quot;, stop_on_last=False) as stream:
+    for line in stream:
+        if not line.stream_id.startswith(&quot;trace-&quot;):
+            continue          # a script result frame, not trace</code></pre></blockquote>
+<h2 id="6-progress-events">6. Progress events</h2>
+<p>The monitor channel publishes <code>started</code> / <code>progress</code> / <code>finished</code> for each script run.</p>
+<pre><code class="lang-python">with smr.events() as evs:            # subscribe BEFORE triggering the work
+    smr.run(&quot;1 + 1&quot;)                 # blocks; events queue in the background
+    for ev in evs.drain():           # non-blocking snapshot
+        print(ev.kind, ev.id, ev.state, ev.elapsed_ms)</code></pre>
+<p>Events published before you subscribe are not delivered, so enter the event context <em>first</em>. <code>evs.read(timeout=...)</code> returns one <code>Event</code> or <code>None</code>; iterating blocks until the stream is closed.</p>
+<p><code>Event</code> fields: <code>kind</code>, <code>id</code> (the request id it belongs to), <code>lines</code> (script print output), <code>ok</code>, <code>state</code> (<code>done</code> / <code>error</code> / <code>aborted</code>), <code>result</code>, <code>elapsed_ms</code>, <code>error</code>, <code>raw</code>.</p>
+<p>Subscribe to a subset with <code>smr.events(topics=[&quot;finished&quot;])</code>.</p>
+<h2 id="7-errors">7. Errors</h2>
+<pre><code>SmartRemoteError                 base — catch this to catch everything
+├── TransportError               ZeroMQ / socket failure
+├── SmartRemoteTimeout           no reply in time (also a builtin TimeoutError)
+├── ScriptError                  the PowerScript itself failed
+├── BusyError                    another script is already running
+└── UnsupportedFeature           server does not support what was asked</code></pre>
+<p><code>UnsupportedFeature</code> from <code>connect()</code> usually means the endpoint is not a V2 server at all — <code>smartRemoteV2.support</code> is not <code>true</code>. See <a href="troubleshooting.html">Troubleshooting</a>.</p>
+<h2 id="8-threading">8. Threading</h2>
+<ul><li>A <code>SmartRemote</code> instance owns <strong>one</strong> cmd socket and is <strong>not thread-safe</strong>. Serialise calls with a lock if more than one thread uses it (<code>examples/gui_qt.py</code> shows the pattern).</li><li><code>trace_stream()</code> and <code>events()</code> each open their own sockets on their own daemon threads, so streaming never contends with cmd traffic.</li><li>Streams are bound to the instance that created them; close them (use the context manager) before closing the client.</li><li>Blocking calls from a GUI thread freeze the UI. Run them on a worker and marshal results back, as both GUI examples do.</li></ul>
+<h2 id="9-safety">9. Safety</h2>
+<p>The API can move hardware. There is no server-side interlock behind it and no authentication in front of it:</p>
+<ul><li>Treat <code>start_image_scan()</code>, <code>start_line_scan()</code>, <code>set_geometry()</code>, <code>set_rate()</code> and any <code>run()</code> carrying a motion command as operations that need an operator who knows the instrument state.</li><li>Do not run unattended automation against a loaded instrument without your own guard conditions.</li><li>Read-only work (<code>capabilities</code>, <code>position()</code>, <code>geometry()</code>, <code>is_scanning()</code>, <code>is_running()</code>, trace streaming) changes nothing and is safe to poll.</li></ul>
+<h2 id="10-timeouts">10. Timeouts</h2>
+<p>After a timeout the SDK resets its connection automatically, so the next call works normally. The request itself may still have been executed by the instrument — a timeout is not a guarantee that nothing happened. Check <code>is_running()</code> before retrying.</p>
+<p>For reading values, prefer the dedicated query methods (<code>position()</code>, <code>geometry()</code>, <code>is_scanning()</code>, <code>read_rate()</code>) over a <code>run()</code> script where one exists.</p>
+<h2 id="11-offline-development">11. Offline development</h2>
+<p>The package bundles a mock server, so you can build and test without hardware:</p>
+<pre><code class="lang-bash">python -m smartremote.mock                          # cmd :5581 monitor :5582 bulk :5583
+python -m smartremote.mock --no-advertise-sources   # emulate an older server</code></pre>
+<pre><code class="lang-python">from smartremote.mock import MockServer
+from smartremote import SmartRemote
+
+with MockServer() as srv, SmartRemote(&quot;127.0.0.1&quot;) as smr:
+    print(smr.capabilities.product)      # &#x27;MOCK-FX40&#x27;</code></pre>
+<p><code>MockServer(host=, cmd_port=, monitor_port=, bulk_port=, product=, advertise_sources=, trace_lines=)</code> — give it non-default ports when a real instrument may be listening on the standard ones.</p>
+<h2 id="12-api-summary">12. API summary</h2>
+<div class="table-wrap"><table><thead><tr><th>Call</th><th>Returns</th><th>Changes state</th></tr></thead><tbody><tr><td><code>connect()</code> / <code>close()</code></td><td>—</td><td>no</td></tr><tr><td><code>capabilities</code> / <code>refresh_capabilities()</code></td><td><code>Capabilities</code></td><td>no</td></tr><tr><td><code>supports(method)</code> / <code>supports_source(src)</code></td><td><code>bool</code></td><td>no</td></tr><tr><td><code>run(script, timeout=None)</code></td><td><code>str</code></td><td>depends on the script</td></tr><tr><td><code>cancel()</code></td><td><code>str</code></td><td>aborts the running script</td></tr><tr><td><code>is_running()</code> / <code>connected()</code></td><td><code>bool</code></td><td>no</td></tr><tr><td><code>position()</code></td><td><code>Position</code></td><td>no</td></tr><tr><td><code>geometry()</code></td><td><code>Geometry</code></td><td>no</td></tr><tr><td><code>is_scanning()</code></td><td><code>bool</code></td><td>no</td></tr><tr><td><code>set_rate(hz)</code> / <code>read_rate()</code></td><td><code>None</code> / <code>float</code></td><td>yes / no</td></tr><tr><td><code>set_geometry(...)</code></td><td><code>Geometry</code></td><td>yes</td></tr><tr><td><code>start_image_scan()</code> / <code>start_line_scan()</code></td><td><code>None</code></td><td><strong>yes — moves hardware</strong></td></tr><tr><td><code>cancel_scan(...)</code></td><td><code>str</code></td><td>yes</td></tr><tr><td><code>trace_stream(...)</code></td><td><code>TraceStream</code></td><td>enables streaming</td></tr><tr><td><code>events(topics=None)</code></td><td><code>EventStream</code></td><td>no</td></tr></tbody></table></div>
+<hr>
+<h2 id="next">Next</h2>
+<ul><li><a href="examples.html">Examples</a> — runnable scripts for each of the above</li><li><a href="protocol.html">Protocol Reference</a> — the wire format underneath</li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+</main>
+</body>
+</html>
